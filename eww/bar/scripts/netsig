@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# --sig: sinal do wifi (número) ou "eth"/"off" · --radio: on/off · --ip: IP local
+case "$1" in
+	--radio) [ "$(nmcli radio wifi 2>/dev/null)" = enabled ] && echo on || echo off ;;
+	--ip) ip -4 -o addr show scope global 2>/dev/null | awk '{print $4; exit}' | cut -d/ -f1 ;;
+	*)
+		sig=$(nmcli -t -f IN-USE,SIGNAL dev wifi 2>/dev/null | awk -F: '$1=="*"{print $2; exit}')
+		if [ -n "$sig" ]; then echo "$sig"
+		elif nmcli -t -f TYPE,STATE dev 2>/dev/null | grep -q '^ethernet:connect'; then echo eth
+		else echo off; fi ;;
+esac

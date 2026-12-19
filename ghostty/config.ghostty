@@ -49,3 +49,5 @@ window-padding-color = extend
 background-image-position = center
 background-image-fit = cover
 background-image-repeat = false
+
+keybind = ctrl+/=text:\x1f

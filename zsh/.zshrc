@@ -63,7 +63,7 @@ ZSH_THEME="robbyrussell"
 # HIST_STAMPS="mm/dd/yyyy"
 
 # Would you like to use another custom folder than $ZSH/custom?
-ZSH_CUSTOM=/home/vyctor-carvalho/.config/zsh/.zshrc
+ZSH_CUSTOM=/home/vyctor/.config/zsh/.zshrc
 
 # Which plugins would you like to load?
 # Standard plugins can be found in $ZSH/plugins/
@@ -165,8 +165,8 @@ export PATH="$PATH:/opt/nvim"
 
 
 # Added by Antigravity CLI installer
-export PATH="/home/vyctor-carvalho/.local/bin:$PATH"
+export PATH="/home/vyctor/.local/bin:$PATH"
 
 
 # Load Angular CLI autocompletion.
-source <(ng completion script)
+# source <(ng completion script)

@@ -1,0 +1,115 @@
+* {
+    bg:       #050505;
+    bg-dark:  #000000;
+    bg-sidebar: #16121D;
+    pink:     #FF79C6;
+    purple:   #BD93F9;
+    fg:       #F5DDF5;
+    comment:  #8B668B;
+
+    background-color: transparent;
+    text-color: @fg;
+    font: "JetBrainsMono Nerd Font 11";
+}
+
+window {
+    width: 620px;
+    border: 1px;
+    border-color: @purple;
+    border-radius: 14px;
+    padding: 18px;
+    background-color: #050505E6;
+}
+
+mainbox {
+    spacing: 14px;
+    background-color: transparent;
+    children: [ inputbar, mode-switcher, listview ];
+}
+
+inputbar {
+    padding: 11px 13px;
+    spacing: 10px;
+    border-radius: 9px;
+    background-color: @bg-sidebar;
+    children: [ prompt, entry ];
+}
+
+prompt {
+    text-color: @pink;
+    background-color: transparent;
+}
+
+entry {
+    placeholder: "Buscar aplicações...";
+    placeholder-color: @comment;
+    background-color: transparent;
+}
+
+listview {
+    columns: 1;
+    lines: 7;
+    spacing: 5px;
+    fixed-height: true;
+    background-color: transparent;
+}
+
+element {
+    padding: 9px 11px;
+    spacing: 10px;
+    border-radius: 8px;
+    background-color: transparent;
+}
+
+element normal {
+    background-color: transparent;
+    text-color: @fg;
+}
+
+element alternate {
+    background-color: #0C0A10;
+    text-color: @fg;
+}
+
+element selected {
+    background-color: #2A1830;
+    text-color: @pink;
+    border: 1px;
+    border-color: @purple;
+}
+
+element-icon {
+    size: 24px;
+    background-color: transparent;
+}
+
+element-text {
+    background-color: transparent;
+    text-color: inherit;
+}
+
+scrollbar {
+    width: 4px;
+    handle-color: @purple;
+    background-color: @bg-sidebar;
+}
+
+mode-switcher {
+    spacing: 6px;
+    background-color: transparent;
+}
+
+button {
+    padding: 7px 10px;
+    border-radius: 8px;
+    background-color: @bg-sidebar;
+    text-color: @comment;
+    cursor: pointer;
+}
+
+button selected {
+    background-color: #2A1830;
+    text-color: @pink;
+    border: 1px;
+    border-color: @purple;
+}

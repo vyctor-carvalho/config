@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Brilho via systemd-logind (não precisa de root nem de brightnessctl)
+DEV=$(ls /sys/class/backlight | head -n1)
+[ -z "$DEV" ] && { echo 100; exit 0; }
+B=/sys/class/backlight/$DEV
+max=$(cat "$B/max_brightness")
+cur=$(cat "$B/brightness")
+pct=$(( cur * 100 / max ))
+
+set_pct() {
+	p=$1
+	(( p < 1 )) && p=1
+	(( p > 100 )) && p=100
+	busctl call org.freedesktop.login1 /org/freedesktop/login1/session/auto \
+		org.freedesktop.login1.Session SetBrightness ssu backlight "$DEV" $(( p * max / 100 ))
+}
+
+case "$1" in
+	get|"") echo "$pct" ;;
+	set) set_pct "${2%\%}" ;;
+	up) set_pct $(( pct + ${2:-5} )) ;;
+	down) set_pct $(( pct - ${2:-5} )) ;;
+esac

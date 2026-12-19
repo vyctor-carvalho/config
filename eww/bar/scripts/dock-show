@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Mostra a dock e a esconde quando o mouse sai dela (autohide).
+EWW="eww -c $HOME/.config/eww/bar"
+LOCK="${XDG_RUNTIME_DIR:-/tmp}/eww-dock-show.lock"
+
+exec 9>"$LOCK"
+flock -n 9 || exit 0   # já tem um watcher rodando
+
+$EWW open dock >/dev/null 2>&1
+
+misses=0
+sleep 0.4
+while :; do
+	read -r x y < <(hyprctl cursorpos | tr -d ',')
+	rect=$(hyprctl layers -j | jq -r '.. | objects | select(.namespace? == "eww-dock") | "\(.x) \(.y) \(.w) \(.h)"' | head -n1)
+	[ -z "$rect" ] && exit 0   # dock foi fechada por outro meio
+	read -r lx ly lw lh <<<"$rect"
+	if (( x >= lx && x < lx + lw && y >= ly - 4 && y < ly + lh )); then
+		misses=0
+	else
+		misses=$((misses + 1))
+		(( misses >= 3 )) && break   # ~0.6s fora da dock
+	fi
+	sleep 0.2
+done
+
+$EWW close dock >/dev/null 2>&1

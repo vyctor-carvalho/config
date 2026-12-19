@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# sem argumento: "off" | "on" | nº de conectados · --names: nomes dos conectados · --toggle
+case "$1" in
+	--names) bluetoothctl devices Connected 2>/dev/null | grep '^Device' | cut -d' ' -f3- | paste -sd ',' | sed 's/,/, /g' ;;
+	--toggle) bluetoothctl show | grep -q 'Powered: yes' && bluetoothctl power off || bluetoothctl power on ;;
+	*)
+		if ! bluetoothctl show 2>/dev/null | grep -q 'Powered: yes'; then echo off; exit; fi
+		n=$(bluetoothctl devices Connected 2>/dev/null | grep -c '^Device')
+		[ "$n" -gt 0 ] && echo "$n" || echo on ;;
+esac

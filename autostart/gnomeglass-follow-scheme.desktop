@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=GNOME Glass: follow light/dark mode
+Exec=/home/vyctor/.local/bin/gnomeglass-follow-scheme
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

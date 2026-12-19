@@ -1,0 +1,36 @@
+# Funções de ícone compartilhadas (nome/classe -> arquivo). Use com: source lib-icons
+declare -A ICON_CACHE
+data_dirs() {
+	echo "$HOME/.local/share" ${XDG_DATA_DIRS//:/ } /run/current-system/sw/share "/etc/profiles/per-user/$USER/share"
+}
+icon_path() {
+	local name="$1" d s f
+	[ -z "$name" ] && return
+	[ -f "$name" ] && { echo "$name"; return; }
+	[ -n "${ICON_CACHE[$name]+x}" ] && { echo "${ICON_CACHE[$name]}"; return; }
+	for s in 256x256 128x128 scalable 512x512 96x96 64x64 48x48 1024x1024 32x32; do
+		for d in $(data_dirs); do
+			for f in "$d/icons/hicolor/$s/apps/$name.png" "$d/icons/hicolor/$s/apps/$name.svg"; do
+				[ -f "$f" ] && { ICON_CACHE[$name]="$f"; echo "$f"; return; }
+			done
+		done
+	done
+	for d in $(data_dirs); do
+		f=$(ls "$d"/icons/*/*/apps/"$name".{png,svg} "$d"/pixmaps/"$name".{png,svg} 2>/dev/null | head -n1)
+		[ -n "$f" ] && { ICON_CACHE[$name]="$f"; echo "$f"; return; }
+	done
+	ICON_CACHE[$name]=""
+}
+icon_for_class() {
+	local cls="$1" d f
+	for d in $(data_dirs); do
+		for f in "$d/applications/$cls.desktop" "$d/applications/${cls,,}.desktop"; do
+			[ -f "$f" ] && { grep -m1 '^Icon=' "$f" | cut -d= -f2; return; }
+		done
+	done
+	for d in $(data_dirs); do
+		f=$(grep -l -i -m1 "^StartupWMClass=$cls\$" "$d"/applications/*.desktop 2>/dev/null | head -n1)
+		[ -n "$f" ] && { grep -m1 '^Icon=' "$f" | cut -d= -f2; return; }
+	done
+	echo "$cls"
+}

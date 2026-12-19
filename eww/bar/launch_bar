@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Abre a barra e a dock (autohide); se a barra já estiver aberta, fecha as duas (toggle).
+EWW="eww -c $HOME/.config/eww/bar"
+
+if ! $EWW ping >/dev/null 2>&1; then
+	$EWW daemon
+	for _ in $(seq 20); do $EWW ping >/dev/null 2>&1 && break; sleep 0.1; done
+fi
+
+if $EWW active-windows 2>/dev/null | grep -q ': bar$'; then
+	$EWW close-all
+else
+	$EWW open-many bar dock_hotspot
+fi

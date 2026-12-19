@@ -1,0 +1,47 @@
+/* Rofi - sakura. Backup do original: ~/.cache/rofi-config-backup-2026-12-19.rasi */
+configuration {
+    modes:            "drun,window,run,filebrowser,ssh";
+    show-icons:       true;
+    terminal:         "ghostty";
+    run-shell-command: "{terminal} -e {cmd}";
+    drun-display-format: "{name}";
+    window-format:    "{c}  ·  {t}";
+    display-drun:        "󰀻 apps";
+    display-window:      "󰖯 janelas";
+    display-run:         " comandos";
+    display-filebrowser: " arquivos";
+    display-ssh:         "󰣀 ssh";
+    sidebar-mode:     true;
+    cycle:            true;
+
+    /* -- navegacao estilo vim --------------------------------------
+       Ctrl+j / Alt+j  desce     Ctrl+k / Alt+k  sobe
+       Alt+h / Alt+l   aba anterior / proxima (tambem Shift+setas, Ctrl+Tab)
+       Alt+g / Alt+G   primeiro / ultimo
+       Ctrl+d / Ctrl+u  pagina abaixo / acima
+       (h j k l sozinhos continuam digitando na busca) */
+    kb-row-down:        "Down,Control+n,Control+j,Alt+j";
+    kb-row-up:          "Up,Control+p,Control+k,Alt+k";
+    kb-mode-previous:   "Shift+Left,Control+ISO_Left_Tab,Alt+h";
+    kb-mode-next:       "Shift+Right,Control+Tab,Alt+l";
+    kb-row-first:       "Home,KP_Home,Alt+g";
+    kb-row-last:        "End,KP_End,Alt+G";
+    kb-page-next:       "Page_Down,Control+d";
+    kb-page-prev:       "Page_Up,Control+u";
+
+    /* liberando as teclas acima, que por padrao fazem outra coisa */
+    kb-accept-entry:      "Control+m,Return,KP_Enter";
+    kb-remove-to-eol:     "";
+    kb-remove-to-sol:     "";
+    kb-remove-char-forward: "Delete";
+
+    timeout {
+        action: "kb-cancel";
+        delay:  0;
+    }
+    filebrowser {
+        directories-first: true;
+        sorting-method:    "name";
+    }
+}
+@theme "theme"

@@ -1,0 +1,7 @@
+# Apps fixados na dock (ordem = ordem na dock)
+# classe da janela (hyprctl clients) | comando para abrir | nome (tooltip) | ícone (opcional, nome do tema)
+com.mitchellh.ghostty | ghostty | Ghostty | com.mitchellh.ghostty
+firefox | firefox | Firefox | firefox
+org.gnome.Nautilus | nautilus --new-window | Arquivos | org.gnome.Nautilus
+DBeaver | dbeaver | DBeaver | dbeaver
+btop | ghostty --class=btop -e btop | btop | btop

@@ -1,0 +1,354 @@
+;; ─────────────────────────────────────────────
+;;  Barra sakura  (mesma paleta do nvim/sddm)
+;; ─────────────────────────────────────────────
+
+(defvar eww "eww -c $HOME/.config/eww/bar")
+(defvar scripts "$HOME/.config/eww/bar/scripts")
+(defvar fallback_icon "/home/vyctor/.config/eww/bar/images/music.png")
+
+;; Variáveis
+(defpoll clock_time :interval "5s" "date +%H:%M")
+(defpoll clock_date :interval "1m" "date '+%a, %d/%m'")
+(defpoll volume_percent :interval "2s" :initial "50" "wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{print int($2 * 100)}'")
+(defpoll volume_muted :interval "2s" :initial "false" "wpctl get-volume @DEFAULT_AUDIO_SINK@ | grep -q MUTED && echo true || echo false")
+(defpoll mic_percent :interval "3s" :initial "50" "wpctl get-volume @DEFAULT_AUDIO_SOURCE@ | awk '{print int($2 * 100)}'")
+(defpoll brightness_percent :interval "3s" :initial "50" "$HOME/.config/eww/bar/scripts/brightness get")
+(defpoll battery :interval "15s" :initial "100" "$HOME/.config/eww/bar/scripts/battery --bat")
+(defpoll battery_status :interval "1m" :initial "Full" "$HOME/.config/eww/bar/scripts/battery --bat-st")
+(defpoll memory :interval "15s" :initial "50" "$HOME/.config/eww/bar/scripts/memory")
+(defpoll memory_used_mb :interval "1m" :initial "2000" "$HOME/.config/eww/bar/scripts/mem-ad used")
+(defpoll memory_total_mb :interval "10m" :initial "8000" "$HOME/.config/eww/bar/scripts/mem-ad total")
+(defpoll memory_free_mb :interval "1m" :initial "6000" "$HOME/.config/eww/bar/scripts/mem-ad free")
+
+(defpoll COL_WLAN :interval "30s" "$HOME/.config/eww/bar/scripts/wifi --COL")
+(defpoll ESSID_WLAN :interval "30s" "$HOME/.config/eww/bar/scripts/wifi --ESSID")
+(defpoll WLAN_ICON :interval "30s" "$HOME/.config/eww/bar/scripts/wifi --ICON")
+
+(defpoll song :interval "2s" "$HOME/.config/eww/bar/scripts/music_info --song")
+(defpoll song_artist :interval "2s" "$HOME/.config/eww/bar/scripts/music_info --artist")
+(defpoll current_status :interval "1s" :initial "0" "$HOME/.config/eww/bar/scripts/music_info --time")
+(defpoll song_status :interval "2s" "$HOME/.config/eww/bar/scripts/music_info --status")
+(defpoll cover_art :interval "2s" "$HOME/.config/eww/bar/scripts/music_info --cover")
+
+(defpoll calendar_day :interval "1h" "date '+%d'")
+(defpoll calendar_month :interval "1h" "date '+%m'")
+(defpoll calendar_year :interval "1h" "date '+%Y'")
+
+(defvar vol_reveal false)
+(defvar br_reveal false)
+(defvar music_reveal false)
+(defvar wifi_rev false)
+
+(deflisten workspace "$HOME/.config/eww/bar/scripts/workspace")
+(deflisten win :initial '{"top":"Desktop","bottom":""}' "$HOME/.config/eww/bar/scripts/window_pill")
+(deflisten cpu :initial "0" "$HOME/.config/eww/bar/scripts/cpu")
+(defpoll bt :interval "10s" :initial "off" "$HOME/.config/eww/bar/scripts/bluetooth")
+(defpoll net :interval "5s" :initial "off" "$HOME/.config/eww/bar/scripts/netsig")
+(defpoll wifi_radio :interval "10s" :initial "on" "$HOME/.config/eww/bar/scripts/netsig --radio")
+(defpoll net_ip :interval "30s" :initial "" "$HOME/.config/eww/bar/scripts/netsig --ip")
+(defpoll bt_names :interval "10s" :initial "" "$HOME/.config/eww/bar/scripts/bluetooth --names")
+(defpoll pill_clock :interval "5s" "date '+%H:%M - %a, %d'")
+(defpoll mem_live :interval "3s" :initial "0" "$HOME/.config/eww/bar/scripts/memory")
+
+;; ── Módulos da barra (layout waybar-themes V1.8, cores sakura) ──
+;; pílulas flutuantes: [relógio │ tray │ janela]   [I II III ...]   [música] [BL][BT][NET][VOL][MEM][CPU][BAT]
+
+(defwidget workspaces []
+  (literal :content workspace))
+
+(defwidget sep []
+  (label :class "separ" :text "|"))
+
+;; pílula "ícone valor"
+(defwidget stat [icon val ?cls ?tip]
+  (box :class "pill stat ${cls}" :tooltip tip :space-evenly false :spacing 5
+    (label :class "stat_icon" :text icon)
+    (label :class "stat_val" :text val)))
+
+(defwidget clock_module []
+  (button :class "clock" :onclick "${scripts}/pop calendar" :tooltip clock_date
+    (label :text pill_clock)))
+
+(defwidget windowpill []
+  (box :class "windowpill" :space-evenly false :spacing 6 :tooltip "${win.top}: ${win.bottom}"
+    (image :class "win_icon" :visible {win.icon != ""}
+           :path {win.icon != "" ? win.icon : fallback_icon}
+           :image-width 16 :image-height 16)
+    (label :class "win_desk" :visible {win.icon == ""} :text "󰍹")
+    (box :orientation "v" :space-evenly false :valign "center"
+      (label :class "win_top" :halign "start" :text {win.top} :limit-width 40 :show_truncated true)
+      (label :class "win_bottom" :halign "start" :text {win.bottom == "" ? " " : win.bottom} :limit-width 50 :show_truncated false))))
+
+(defwidget left []
+  (box :space-evenly false :halign "start" :valign "center" :class "pill left_pill"
+    (clock_module)
+    (sep)
+    (systray :class "tray" :icon-size 11 :spacing 5 :prepend-new true)
+    (sep)
+    (windowpill)))
+
+(defwidget center []
+  (box :space-evenly false :halign "center" :valign "center" :class "pill center_pill"
+    (workspaces)))
+
+(defwidget music []
+  (button :class "pill music_pill ${song_status == '' ? '' : 'paused'}"
+          :visible {song != "Nenhuma música"}
+          :onclick "${scripts}/pop music"
+          :onrightclick "${scripts}/music_info --toggle"
+          :tooltip "${song} — ${song_artist}  (clique: player · direito: play/pause)"
+    (label :text "${song_status == '' ? '' : '󰝛'}  ${song_artist == '' ? '' : song_artist + ' - '}${song}"
+           :limit-width 40 :show_truncated true)))
+
+(defwidget right []
+  (box :space-evenly false :halign "end" :valign "center" :class "right_modules"
+    (music)
+    (eventbox :onscroll "${scripts}/brightness $([ {} = up ] && echo up || echo down) 5"
+      (button :onclick "${scripts}/pop bright"
+        (stat :icon {brightness_percent < 34 ? "󰃞" : brightness_percent < 67 ? "󰃟" : "󰃠"}
+              :val "${brightness_percent}%" :tip "brilho (clique: ajustar · scroll: ajusta)")))
+    (button :onclick "${scripts}/pop bt" :onrightclick "${scripts}/bluetooth --toggle"
+      (stat :icon {bt == "off" ? "󰂲" : bt == "on" ? "󰂯" : "󰂱"}
+            :val {bt == "off" || bt == "on" ? bt : bt}
+            :cls {bt == "off" ? "muted" : ""}
+            :tip "bluetooth (clique: detalhes · direito: liga/desliga)"))
+    (button :onclick "${scripts}/pop net"
+      (stat :icon {net == "off" ? "󰤮" : net == "eth" ? "󰈀" : net < 20 ? "󰤯" : net < 40 ? "󰤟" : net < 60 ? "󰤢" : net < 80 ? "󰤥" : "󰤨"}
+            :val {net == "off" || net == "eth" ? net : "${net}%"}
+            :cls {net == "off" ? "muted" : ""}
+            :tip "${ESSID_WLAN == '' ? 'desconectado' : ESSID_WLAN}"))
+    (eventbox :onscroll "[ {} = up ] && wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+ || wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"
+      (button :onclick "${scripts}/pop audio" :onrightclick "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+        (stat :icon {volume_muted ? "󰖁" : volume_percent < 34 ? "󰕿" : volume_percent < 67 ? "󰖀" : "󰕾"}
+              :val {volume_muted ? "mute" : "${volume_percent}%"} :cls {volume_muted ? "muted" : ""}
+              :tip "volume (clique: mixer · direito: mudo · scroll: ajusta)")))
+    (button :onclick "${scripts}/pop system"
+      (stat :icon "󰍛" :val "${mem_live}%" :cls "wide" :tip "memória"))
+    (button :onclick "${scripts}/pop system"
+      (stat :icon "󰻠" :val "${cpu}%" :cls "wide" :tip "cpu"))
+    (button :onclick "${scripts}/pop system"
+      (stat :icon {battery_status == "Charging" ? "󰂄" : battery >= 90 ? "󰁹" : battery >= 70 ? "󰂀" : battery >= 50 ? "󰁾" : battery >= 30 ? "󰁼" : battery >= 10 ? "󰁺" : "󰂎"}
+            :val "${battery}%"
+            :cls {battery <= 10 && battery_status != "Charging" ? "critical" : battery <= 20 ? "warning" : ""}
+            :tip "bateria · ${battery_status}"))))
+
+(defwidget bar_1 []
+  (centerbox :class "bar_class" :orientation "h"
+    (left)
+    (center)
+    (right)))
+
+(defwindow bar
+  :monitor 0
+  :namespace "eww-bar"
+  :exclusive true
+  :stacking "fg"
+  :geometry (geometry :x "0" :y "2px" :width "100%" :height "24px" :anchor "top center")
+  (bar_1))
+
+;; ── Popups ────────────────────────────────────
+
+(defwidget system []
+  (eventbox :onhoverlost "${eww} close system"
+    (box :class "popup sys_win" :orientation "v" :space-evenly false :spacing 12
+      (box :class "sys_row" :space-evenly false :spacing 14
+        (circular-progress :value battery :class "sys_bat" :thickness 5 :start-at 75
+          (label :class "sys_icon sys_icon_bat" :text "󰁹"))
+        (box :orientation "v" :space-evenly false :valign "center"
+          (label :halign "start" :class "sys_title sys_text_bat" :text "bateria")
+          (label :halign "start" :class "sys_sub" :text "${battery}%  ·  ${battery_status}")))
+      (box :class "popup_sep")
+      (box :class "sys_row" :space-evenly false :spacing 14
+        (circular-progress :value mem_live :class "sys_mem" :thickness 5 :start-at 75
+          (label :class "sys_icon sys_icon_mem" :text "󰍛"))
+        (box :orientation "v" :space-evenly false :valign "center"
+          (label :halign "start" :class "sys_title sys_text_mem" :text "memória")
+          (label :halign "start" :class "sys_sub" :text "${memory_used_mb} / ${memory_total_mb} MB")
+          (label :halign "start" :class "sys_sub" :text "${memory_free_mb} MB livres")))
+      (box :class "popup_sep")
+      (box :class "sys_row" :space-evenly false :spacing 14
+        (circular-progress :value cpu :class "sys_bat" :thickness 5 :start-at 75
+          (label :class "sys_icon sys_icon_bat" :text "󰻠"))
+        (box :orientation "v" :space-evenly false :valign "center"
+          (label :halign "start" :class "sys_title sys_text_bat" :text "cpu")
+          (label :halign "start" :class "sys_sub" :text "${cpu}% em uso")))
+      (button :class "pop_btn" :onclick "${scripts}/pop close; ghostty --title=btop -e btop &" "󰄪  abrir btop"))))
+
+(defwindow system
+  :monitor 0
+  :namespace "eww-popup"
+  :stacking "overlay"
+  :geometry (geometry :x "12px" :y "6px" :width "250px" :anchor "top right")
+  (system))
+
+(defwidget cal []
+  (eventbox :onhoverlost "${eww} close calendar"
+    (box :class "popup cal_win" :orientation "v" :space-evenly false
+      (calendar :class "cal" :day calendar_day :month {calendar_month - 1} :year calendar_year))))
+
+(defwindow calendar
+  :monitor 0
+  :namespace "eww-popup"
+  :stacking "overlay"
+  :geometry (geometry :x "4px" :y "6px" :width "260px" :anchor "top left")
+  (cal))
+
+;; brilho
+(defwidget bright_pop []
+  (eventbox :onhoverlost "${eww} close bright_win"
+    (box :class "popup audio_win" :orientation "v" :space-evenly false :spacing 12
+      (box :space-evenly false :spacing 12
+        (label :class "audio_icon" :text {brightness_percent < 34 ? "󰃞" : brightness_percent < 67 ? "󰃟" : "󰃠"})
+        (box :orientation "v" :space-evenly false :hexpand true
+          (box :space-evenly false
+            (label :class "audio_title" :text "brilho" :halign "start" :hexpand true)
+            (label :class "audio_pct" :text "${brightness_percent}%"))
+          (scale :class "audio_bar" :value brightness_percent :max 101 :min 1
+                 :onchange "${scripts}/brightness set {}")))
+      (box :class "preset_row" :space-evenly true :spacing 6
+        (button :class "pop_btn" :onclick "${scripts}/brightness set 10" "10%")
+        (button :class "pop_btn" :onclick "${scripts}/brightness set 30" "30%")
+        (button :class "pop_btn" :onclick "${scripts}/brightness set 60" "60%")
+        (button :class "pop_btn" :onclick "${scripts}/brightness set 100" "100%")))))
+
+(defwindow bright_win
+  :monitor 0
+  :namespace "eww-popup"
+  :stacking "overlay"
+  :geometry (geometry :x "12px" :y "6px" :width "280px" :anchor "top right")
+  (bright_pop))
+
+;; rede
+(defwidget net_pop []
+  (eventbox :onhoverlost "${eww} close net_win"
+    (box :class "popup audio_win" :orientation "v" :space-evenly false :spacing 12
+      (box :space-evenly false :spacing 12
+        (button :class "audio_icon ${wifi_radio == 'on' ? '' : 'muted'}"
+                :onclick "nmcli radio wifi ${wifi_radio == 'on' ? 'off' : 'on'}; ${eww} update wifi_radio=${wifi_radio == 'on' ? 'off' : 'on'}"
+                :tooltip "liga/desliga wifi"
+                {net == "off" ? "󰤮" : net == "eth" ? "󰈀" : "󰤨"})
+        (box :orientation "v" :space-evenly false :valign "center" :hexpand true
+          (label :class "audio_title" :halign "start" :limit-width 24 :show_truncated true
+                 :text {ESSID_WLAN != "" ? ESSID_WLAN : net == "eth" ? "cabo" : "desconectado"})
+          (label :class "audio_pct" :halign "start"
+                 :text {net == "off" ? "wifi ${wifi_radio}" : net == "eth" ? net_ip : "sinal ${net}%  ·  ${net_ip}"})))
+      (box :space-evenly true :spacing 6
+        (button :class "pop_btn" :onclick "nmcli radio wifi ${wifi_radio == 'on' ? 'off' : 'on'}; ${eww} update wifi_radio=${wifi_radio == 'on' ? 'off' : 'on'}"
+                {wifi_radio == "on" ? "󰖪  desligar" : "󰖩  ligar"})
+        (button :class "pop_btn" :onclick "${scripts}/pop close; ghostty --title=nmtui -e nmtui &" "󰒓  redes")))))
+
+(defwindow net_win
+  :monitor 0
+  :namespace "eww-popup"
+  :stacking "overlay"
+  :geometry (geometry :x "12px" :y "6px" :width "280px" :anchor "top right")
+  (net_pop))
+
+;; bluetooth
+(defwidget bt_pop []
+  (eventbox :onhoverlost "${eww} close bt_win"
+    (box :class "popup audio_win" :orientation "v" :space-evenly false :spacing 12
+      (box :space-evenly false :spacing 12
+        (button :class "audio_icon ${bt == 'off' ? 'muted' : ''}"
+                :onclick "${scripts}/bluetooth --toggle; ${eww} update bt=${bt == 'off' ? 'on' : 'off'}"
+                :tooltip "liga/desliga bluetooth"
+                {bt == "off" ? "󰂲" : bt == "on" ? "󰂯" : "󰂱"})
+        (box :orientation "v" :space-evenly false :valign "center" :hexpand true
+          (label :class "audio_title" :halign "start" :text "bluetooth")
+          (label :class "audio_pct" :halign "start" :limit-width 30 :show_truncated true
+                 :text {bt == "off" ? "desligado" : bt_names == "" ? "ligado · nada conectado" : bt_names})))
+      (box :space-evenly true :spacing 6
+        (button :class "pop_btn" :onclick "${scripts}/bluetooth --toggle; ${eww} update bt=${bt == 'off' ? 'on' : 'off'}"
+                {bt == "off" ? "󰂯  ligar" : "󰂲  desligar"})
+        (button :class "pop_btn" :onclick "${scripts}/pop close; blueman-manager &" "󰒓  dispositivos")))))
+
+(defwindow bt_win
+  :monitor 0
+  :namespace "eww-popup"
+  :stacking "overlay"
+  :geometry (geometry :x "12px" :y "6px" :width "280px" :anchor "top right")
+  (bt_pop))
+
+(defwidget audio []
+  (eventbox :onhoverlost "${eww} close audio_ctl"
+    (box :class "popup audio_win" :orientation "v" :space-evenly false :spacing 10
+      (box :space-evenly false :spacing 12
+        (button :class "audio_icon ${volume_muted ? 'muted' : ''}"
+                :onclick "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+                :tooltip "mutar/desmutar"
+                {volume_muted ? "󰖁" : "󰕾"})
+        (box :orientation "v" :space-evenly false :hexpand true
+          (box :space-evenly false
+            (label :class "audio_title" :text "alto-falante" :halign "start" :hexpand true)
+            (label :class "audio_pct" :text "${volume_percent}%"))
+          (scale :class "audio_bar" :value volume_percent :max 101 :min 0
+                 :onchange "wpctl set-volume @DEFAULT_AUDIO_SINK@ {}%")))
+      (box :class "popup_sep")
+      (box :space-evenly false :spacing 12
+        (button :class "audio_icon"
+                :onclick "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"
+                :tooltip "mutar/desmutar microfone"
+                "󰍬")
+        (box :orientation "v" :space-evenly false :hexpand true
+          (box :space-evenly false
+            (label :class "audio_title" :text "microfone" :halign "start" :hexpand true)
+            (label :class "audio_pct" :text "${mic_percent}%"))
+          (scale :class "audio_bar" :value mic_percent :max 101 :min 0
+                 :onchange "wpctl set-volume @DEFAULT_AUDIO_SOURCE@ {}%"))))))
+
+(defwindow audio_ctl
+  :monitor 0
+  :namespace "eww-popup"
+  :stacking "overlay"
+  :geometry (geometry :x "12px" :y "6px" :width "280px" :anchor "top right")
+  (audio))
+
+(defwidget music_pop []
+  (eventbox :onhoverlost "${eww} close music_win"
+    (box :class "popup music_pop" :space-evenly false :spacing 16
+      (box :class "music_cover_art" :style "background-image: url('${cover_art}');")
+      (box :orientation "v" :space-evenly false :spacing 8 :valign "center" :hexpand true
+        (label :halign "start" :class "music_title" :limit-width 26 :show_truncated true :text song)
+        (label :halign "start" :class "music_artist" :limit-width 30 :show_truncated true :text song_artist)
+        (box :spacing 18 :halign "center" :space-evenly false
+          (button :class "music_btn" :onclick "${scripts}/music_info --prev" "󰒮")
+          (button :class "music_btn music_btn_play" :onclick "${scripts}/music_info --toggle" song_status)
+          (button :class "music_btn" :onclick "${scripts}/music_info --next" "󰒭"))
+        (scale :class "music_bar" :min 0 :max 101 :value current_status
+               :onchange "${scripts}/music_info --seek {}")))))
+
+(defwindow music_win
+  :monitor 0
+  :namespace "eww-popup"
+  :stacking "overlay"
+  :focusable false
+  :geometry (geometry :x "0" :y "6px" :width "400px" :anchor "top center")
+  (music_pop))
+
+;; ── Dock ──────────────────────────────────────
+;; Apps fixados: edite ~/.config/eww/bar/dock_apps
+;; clique: foca/abre (clicar de novo alterna janelas) · botão do meio: nova janela
+
+(deflisten dock_content :initial "(box)" "$HOME/.config/eww/bar/scripts/dock")
+
+(defwidget dock []
+  (box :class "dock_wrap"
+    (literal :content dock_content)))
+
+(defwindow dock
+  :monitor 0
+  :namespace "eww-dock"
+  :stacking "fg"
+  :focusable false
+  :geometry (geometry :x "0" :y "0" :anchor "bottom center")
+  (dock))
+
+;; faixa invisível na borda de baixo: encostar o mouse mostra a dock
+(defwindow dock_hotspot
+  :monitor 0
+  :namespace "eww-dock-hotspot"
+  :stacking "fg"
+  :focusable false
+  :geometry (geometry :x "0" :y "0" :width "40%" :height "3px" :anchor "bottom center")
+  (eventbox :onhover "${scripts}/dock-show &"
+    (box :class "dock_hotspot")))

@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# dock-click focus|new CLASSE
+# focus: foca a janela (clicar de novo alterna entre as janelas do app); se não houver, abre.
+# new:   abre uma nova instância.
+APPS="$HOME/.config/eww/bar/dock_apps"
+mode="$1"; cls="$2"
+
+launch() {
+	local cmd
+	cmd=$(grep -v '^#' "$APPS" | awk -F'|' -v c="$cls" 'tolower($1) ~ "^[ \t]*" tolower(c) "[ \t]*$" {print $2; exit}')
+	[ -z "$cmd" ] && cmd="gtk-launch $cls"
+	setsid -f sh -c "$cmd" >/dev/null 2>&1 </dev/null
+}
+
+if [ "$mode" = new ]; then launch; exit; fi
+
+mapfile -t wins < <(hyprctl clients -j | jq -r --arg c "$cls" \
+	'[.[] | select((.class|ascii_downcase) == ($c|ascii_downcase) and .workspace.id > 0)] | sort_by(.focusHistoryID) | .[].address')
+[ ${#wins[@]} -eq 0 ] && { launch; exit; }
+
+active=$(hyprctl activewindow -j | jq -r '.address // empty')
+target="${wins[0]}"
+if [ "$active" = "${wins[0]}" ] && [ ${#wins[@]} -gt 1 ]; then
+	target="${wins[${#wins[@]}-1]}"   # alterna para a menos recente do mesmo app
+fi
+hyprctl dispatch "hl.dsp.focus({ window = \"address:$target\" })" >/dev/null

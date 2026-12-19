@@ -1,0 +1,327 @@
+/* ---------------------------------------------
+   Barra sakura - paleta do nvim (tokyonight "sakura") e do SDDM
+   --------------------------------------------- */
+
+$pink:    #FF79C6;
+$purple:  #BD93F9;
+$fg:      #F5DDF5;
+$comment: #8B668B;
+$bg:      #16121D;
+
+$bar_bg:   rgba(22, 18, 29, 0.62);
+$pop_bg:   rgba(22, 18, 29, 0.78);
+$border:   rgba(189, 147, 249, 0.35);
+$surface:  rgba(189, 147, 249, 0.12);
+$hover:    rgba(255, 121, 198, 0.16);
+$trough:   rgba(245, 221, 245, 0.10);
+
+* {
+  all: unset;
+  font-family: "JetBrainsMono Nerd Font", "Symbols Nerd Font", sans-serif;
+  font-size: 13px;
+  color: $fg;
+}
+
+/* -- Barra (layout waybar-themes V1.8) ------- */
+
+$pill_bg: rgba(22, 18, 29, 0.92);
+
+.bar_class {
+  background-color: transparent;
+  font-family: "JetBrainsMono Nerd Font Propo", "Symbols Nerd Font", sans-serif;
+}
+.bar_class * {
+  font-family: "JetBrainsMono Nerd Font Propo", "Symbols Nerd Font", sans-serif;
+  font-weight: bold;
+  font-size: 12px;
+}
+
+/* pilula base: cantos 3px, filete claro embaixo, sombra curta */
+.pill {
+  background-color: $pill_bg;
+  border-radius: 3px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 1);
+  min-height: 17px;
+  margin: 1px 2px 2px 2px;
+}
+
+.left_pill   { margin-left: 4px; padding: 0px 4px; }
+.center_pill { padding: 0px; }
+.right_modules { margin-right: 2px; }
+
+.separ {
+  color: $fg;
+  opacity: 0.2;
+  margin: 0px 4px;
+}
+
+/* relogio */
+.clock { padding: 0px 3px; border-radius: 3px; }
+.clock label { font-size: 12px; }
+.clock:hover { background-color: $hover; }
+
+/* tray */
+.tray { margin: 0px 2px; }
+.tray menu {
+  background-color: $pop_bg;
+  border: 1px solid $border;
+  border-radius: 6px;
+  padding: 4px;
+}
+.tray menu menuitem:hover { background-color: $hover; }
+
+/* janela ativa em duas linhas */
+.windowpill {
+  min-width: 150px;
+  padding: 0px 5px;
+}
+.win_top {
+  color: $pink;
+  font-size: 8px;
+  margin-bottom: -2px;
+}
+.win_bottom {
+  color: $fg;
+  font-size: 10px;
+}
+
+/* workspaces: romanos, ativo invertido */
+.works { margin: 0px; }
+.ws {
+  color: $fg;
+  font-size: 10px;
+  padding: 1px 5px;
+  margin: 1px;
+  border-radius: 2px;
+}
+.ws-empty { opacity: 0.35; }
+.ws-active, .ws:hover {
+  background-color: $pink;
+  color: $bg;
+  opacity: 1;
+}
+
+/* pilulas de status da direita */
+.stat {
+  padding: 0px 6px;
+}
+.stat label { font-size: 12px; color: $fg; }
+.stat.wide { min-width: 45px; }
+.stat.muted label { color: $comment; }
+.stat.warning label { color: #F1A86C; }
+.stat.critical label { color: #FF5577; }
+.right_modules button:hover .stat { background-color: rgba(42, 30, 52, 0.95); }
+
+/* musica */
+.music_pill { padding: 0px 6px; }
+.music_pill label { font-size: 11px; color: $fg; }
+.music_pill.paused label { color: $comment; }
+.music_pill:hover { background-color: rgba(42, 30, 52, 0.95); }
+
+/* sliders da barra */
+scale trough {
+  background-color: $trough;
+  border-radius: 10px;
+  min-height: 5px;
+  min-width: 70px;
+  margin: 0px 8px 0px 2px;
+}
+scale trough highlight {
+  background-image: linear-gradient(to right, $purple, $pink);
+  border-radius: 10px;
+}
+scale slider { all: unset; }
+
+/* tooltips */
+tooltip, tooltip.background {
+  background-color: $pop_bg;
+  border: 1px solid $border;
+  border-radius: 10px;
+}
+tooltip label {
+  color: $fg;
+  font-size: 12px;
+  margin: 4px 6px;
+}
+
+/* -- Popups (base) --------------------------- */
+
+.popup {
+  background-color: $pop_bg;
+  border: 1px solid $border;
+  border-radius: 16px;
+  padding: 16px;
+  margin: 2px 2px 8px 2px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+}
+.popup_sep {
+  background-color: rgba(189, 147, 249, 0.20);
+  min-height: 1px;
+  margin: 0px 4px;
+}
+
+/* sistema */
+.sys_bat, .sys_mem {
+  background-color: $trough;
+  min-width: 46px;
+  min-height: 46px;
+}
+.sys_bat { color: $pink; }
+.sys_mem { color: $purple; }
+.sys_icon { font-size: 16px; }
+.sys_icon_bat, .sys_text_bat { color: $pink; }
+.sys_icon_mem, .sys_text_mem { color: $purple; }
+.sys_title { font-size: 15px; font-weight: bold; }
+.sys_sub   { font-size: 12px; color: $comment; }
+
+/* -udio */
+.audio_icon {
+  font-size: 20px;
+  color: $purple;
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: 12px;
+  background-color: $surface;
+}
+.audio_icon:hover { background-color: $hover; color: $pink; }
+.audio_title { font-weight: bold; }
+.audio_pct   { color: $comment; font-size: 12px; }
+.audio_bar trough, .music_bar trough {
+  min-height: 6px;
+  margin: 8px 0px 0px 0px;
+}
+
+/* calend-rio */
+.cal_win { padding: 10px 12px; }
+calendar {
+  padding: 4px;
+  color: $fg;
+}
+calendar.header {
+  color: $pink;
+  font-weight: bold;
+}
+calendar.button {
+  color: $purple;
+  padding: 0px 6px;
+}
+calendar.button:hover { color: $pink; }
+calendar:selected {
+  color: $bg;
+  background-color: $pink;
+  border-radius: 8px;
+  font-weight: bold;
+}
+calendar.highlight {
+  color: $purple;
+  font-weight: bold;
+}
+calendar:indeterminate { color: rgba(139, 102, 139, 0.6); }
+
+/* m-sica (popup) */
+.music_cover_art {
+  background-size: cover;
+  background-position: center;
+  min-width: 96px;
+  min-height: 96px;
+  border-radius: 12px;
+}
+.music_title  { color: $pink; font-size: 15px; font-weight: bold; }
+.music_artist { color: $comment; font-size: 12px; }
+.music_btn {
+  color: $purple;
+  font-size: 20px;
+  padding: 2px 6px;
+  border-radius: 10px;
+}
+.music_btn:hover { background-color: $hover; color: $pink; }
+.music_btn_play { color: $pink; font-size: 26px; }
+
+/* -- Dock ---------------------------------- */
+
+.dock_wrap {
+  background-color: $bar_bg;
+  border: 1px solid $border;
+  border-radius: 18px;
+  padding: 5px 8px 3px 8px;
+  margin: 0px 0px 6px 0px;
+}
+.dock_item {
+  padding: 4px 6px 2px 6px;
+  border-radius: 12px;
+}
+.dock_item:hover {
+  background-color: $hover;
+}
+.dock_item.focused {
+  background-color: $surface;
+}
+.dock_dot {
+  min-width: 4px;
+  min-height: 4px;
+  border-radius: 4px;
+  background-color: transparent;
+}
+.dock_item.running .dock_dot {
+  background-color: $purple;
+}
+.dock_item.focused .dock_dot {
+  min-width: 14px;
+  background-color: $pink;
+}
+.dock_launcher {
+  padding: 2px 9px 4px 9px;
+}
+.dock_launcher label {
+  color: $pink;
+  font-size: 24px;
+}
+.dock_launcher:hover label {
+  color: $purple;
+}
+.dock_sep {
+  background-color: rgba(189, 147, 249, 0.25);
+  min-width: 1px;
+  margin: 8px 4px 10px 4px;
+}
+.dock_fallback {
+  color: $purple;
+  font-size: 18px;
+  font-weight: bold;
+  min-width: 34px;
+  min-height: 34px;
+}
+.dock_hotspot {
+  background-color: rgba(0, 0, 0, 0.01);
+  min-height: 3px;
+}
+
+/* -- icones nas pilulas, janela ativa, botoes dos popups -- */
+.stat_icon { color: $pink; font-size: 13px; }
+.stat_val  { color: $fg; font-size: 11px; }
+.stat.muted .stat_icon, .stat.muted .stat_val { color: $comment; }
+.stat.warning .stat_icon, .stat.warning .stat_val { color: #F1A86C; }
+.stat.critical .stat_icon, .stat.critical .stat_val { color: #FF5577; }
+
+.win_desk { color: $pink; font-size: 14px; }
+
+.pop_btn {
+  background-color: $surface;
+  color: $fg;
+  font-size: 12px;
+  padding: 6px 10px;
+  border-radius: 10px;
+}
+.pop_btn:hover { background-color: $hover; color: $pink; }
+
+/* -- workspaces em kanji + ponto da proxima livre -- */
+.works .ws label {
+  font-family: "Noto Sans CJK JP", "JetBrainsMono Nerd Font Propo", sans-serif;
+  font-size: 11px;
+  font-weight: bold;
+}
+.works .ws { padding: 0px 6px; min-width: 14px; }
+.works .ws-next label { color: $comment; font-size: 14px; font-family: "JetBrainsMono Nerd Font Propo"; }
+.works .ws-next:hover label { color: $bg; }
+.works .ws-active label, .works .ws:hover label { color: $bg; }

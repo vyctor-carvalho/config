@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Abre um popup da barra (fecha os outros). Se já estiver aberto, fecha (toggle).
+EWW="eww -c $HOME/.config/eww/bar"
+POPUPS=(system calendar music_win audio_ctl bright_win net_win bt_win)
+
+case "$1" in
+	calendar) win=calendar ;;
+	system) win=system ;;
+	music) win=music_win ;;
+	audio) win=audio_ctl ;;
+	bright) win=bright_win ;;
+	net) win=net_win ;;
+	bt) win=bt_win ;;
+	close) win="" ;;
+	*) exit 1 ;;
+esac
+
+open=$($EWW active-windows 2>/dev/null)
+was_open=false
+[ -n "$win" ] && grep -q ": $win\$" <<<"$open" && was_open=true
+
+for p in "${POPUPS[@]}"; do
+	grep -q ": $p\$" <<<"$open" && $EWW close "$p" >/dev/null 2>&1
+done
+
+[ -n "$win" ] && ! $was_open && $EWW open "$win"
+exit 0

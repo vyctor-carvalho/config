@@ -1,0 +1,319 @@
+# Edit this configuration file to define what should be installed on
+# your system. Help is available in the configuration.nix(5) man page, on
+# https://search.nixos.org/options and in the NixOS manual (`nixos-help`).
+
+{ config, lib, pkgs, ... }:
+
+let
+  # Tema do SDDM baseado no perfil "sakura" do tokyonight (nvim/lua/themes/tokyonight.lua)
+  sddm-sakura = (pkgs.sddm-astronaut.override {
+    embeddedTheme = "astronaut";
+    themeConfig = {
+      Background = "Backgrounds/eris.jpg";
+      CropBackground = "true";
+      DimBackground = "0.25";
+      DimBackgroundColor = "#050505";
+
+      Font = "JetBrainsMono Nerd Font";
+      FontSize = "12";
+      RoundCorners = "12";
+      HourFormat = "HH:mm";
+      DateFormat = "dddd, d 'de' MMMM";
+      Locale = "pt_BR";
+
+      HeaderTextColor = "#F5DDF5";
+      DateTextColor = "#F5DDF5";
+      TimeTextColor = "#FF79C6";
+
+      FormBackgroundColor = "#16121D";
+      BackgroundColor = "#16121D";
+
+      LoginFieldBackgroundColor = "#211927";
+      PasswordFieldBackgroundColor = "#211927";
+      LoginFieldTextColor = "#F5DDF5";
+      PasswordFieldTextColor = "#F5DDF5";
+      UserIconColor = "#FF79C6";
+      PasswordIconColor = "#FF79C6";
+      PlaceholderTextColor = "#8B668B";
+      WarningColor = "#FF79C6";
+
+      LoginButtonTextColor = "#16121D";
+      LoginButtonBackgroundColor = "#FF79C6";
+      SystemButtonsIconsColor = "#F5DDF5";
+      SessionButtonTextColor = "#F5DDF5";
+      VirtualKeyboardButtonTextColor = "#F5DDF5";
+
+      DropdownTextColor = "#F5DDF5";
+      DropdownSelectedBackgroundColor = "#282330";
+      DropdownBackgroundColor = "#16121D";
+
+      HighlightTextColor = "#16121D";
+      HighlightBackgroundColor = "#BD93F9";
+      HighlightBorderColor = "#BD93F9";
+
+      HoverUserIconColor = "#BD93F9";
+      HoverPasswordIconColor = "#BD93F9";
+      HoverSystemButtonsIconsColor = "#FF79C6";
+      HoverSessionButtonTextColor = "#FF79C6";
+      HoverVirtualKeyboardButtonTextColor = "#FF79C6";
+
+      PartialBlur = "true";
+      HaveFormBackground = "true";
+      # Eris fica à direita da imagem, então o formulário vai à esquerda
+      FormPosition = "left";
+      HideVirtualKeyboard = "true";
+      ForceLastUser = "true";
+      PasswordFocus = "true";
+
+      TranslatePlaceholderUsername = "Usuário";
+      TranslatePlaceholderPassword = "Senha";
+      TranslateLogin = "Entrar";
+      TranslateLoginFailedWarning = "Senha incorreta";
+      TranslateCapslockWarning = "Caps Lock ativado";
+      TranslateSessionSelection = "Sessão";
+    };
+  }).overrideAttrs (old: {
+    installPhase = old.installPhase + ''
+      chmod u+w $out/share/sddm/themes/sddm-astronaut-theme/Backgrounds
+      cp ${./sddm/eris.jpg} $out/share/sddm/themes/sddm-astronaut-theme/Backgrounds/eris.jpg
+    '';
+  });
+in
+{
+  imports =
+    [ # Include the results of the hardware scan.
+      ./hardware-configuration.nix
+    ];
+
+  # Use the systemd-boot EFI boot loader.
+  boot.loader.systemd-boot.enable = true;
+  # Mostra no máximo 5 gerações no menu de boot
+  boot.loader.systemd-boot.configurationLimit = 5;
+  boot.loader.efi.canTouchEfiVariables = true;
+
+  # Limpeza automática de gerações antigas e do /nix/store
+  nix.gc = {
+    automatic = true;
+    dates = "weekly";
+    options = "--delete-older-than 7d";
+  };
+  nix.settings.auto-optimise-store = true;
+
+  networking.hostName = "nixos-btw"; # Define your hostname.
+
+  # Configure network connections interactively with nmcli or nmtui.
+  networking.networkmanager.enable = true;
+
+  # Set your time zone.
+  time.timeZone = "America/Belem";
+
+  # Configure network proxy if necessary
+  # networking.proxy.default = "http://user:password@proxy:port/";
+  # networking.proxy.noProxy = "127.0.0.1,localhost,internal.domain";
+
+  networking.nameservers = [
+    "94.140.14.14#dns.adguard-dns.com"
+    "94.140.15.15#dns.adguard-dns.com"
+  ];
+
+  services.resolved = {
+    enable = true;
+
+    settings.Resolve = {
+      DNSOverTLS = "true";
+      Domains = [ "~." ];
+    };
+ };
+
+  # Select internationalisation properties.
+  i18n.defaultLocale = "pt_BR.UTF-8";
+  i18n.extraLocaleSettings = {
+        LC_ADDRESS = "pt_BR.UTF-8";
+        LC_IDENTIFICATION = "pt_BR.UTF-8";
+        LC_MEASUREMENT = "pt_BR.UTF-8";
+        LC_MONETARY = "pt_BR.UTF-8";
+        LC_NAME = "pt_BR.UTF-8";
+        LC_NUMERIC = "pt_BR.UTF-8";
+        LC_PAPER = "pt_BR.UTF-8";
+        LC_TELEPHONE = "pt_BR.UTF-8";
+        LC_TIME = "pt_BR.UTF-8";
+  };
+  console = {
+    keyMap = "br_abnt2";
+  };
+
+  # environment.sessionVariables = {
+  #    GTK_IM_MODULE = "simple";
+  # };
+
+ 
+  # X11 habilitado para o greeter do SDDM (mouse funciona corretamente no X11)
+  services.xserver.enable = true;
+
+  # Configure keymap in X11 (também vale para a tela de login)
+  services.xserver.xkb = {
+    layout = "br";
+    variant = "abnt2";
+  };
+  # services.xserver.xkb.options = "eurosign:e,caps:escape";
+
+  # Enable CUPS to print documents.
+  # services.printing.enable = true;
+
+  # Enable sound.
+  # services.pulseaudio.enable = true;
+  # OR
+  services.pipewire = {
+    enable = true;
+    pulse.enable = true;
+    alsa.enable = true;
+    alsa.support32Bit = true;
+  };
+  
+  security.rtkit.enable = true;  
+
+  # Enable touchpad support (enabled default in most desktopManager).
+  services.libinput.enable = true;
+
+  # Bluetooth
+  hardware.bluetooth.enable = true;
+  services.blueman.enable = true;
+
+  nix.settings.experimental-features = [
+     "nix-command"
+     "flakes"
+  ];
+
+  virtualisation.docker.enable = true;
+
+  # Define a user account. Don't forget to set a password with ‘passwd’.
+  users.users.vyctor = {
+    isNormalUser = true;
+    extraGroups = [ "wheel" "docker" "networkmanager" "video" "audio" ]; # Enable ‘sudo’ for the user.
+    packages = with pkgs; [
+      tree
+    ];
+    shell = pkgs.zsh;
+  };
+
+  # List packages installed in system profile.
+  # You can use https://search.nixos.org/ to find more packages (and options).
+  environment.systemPackages = with pkgs; [
+    vim # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.
+    gnome-tweaks
+    gnomeExtensions.dash-to-dock
+    xcursorgen
+    gpclient
+    dbeaver-bin
+    openconnect
+    wget
+    git
+    curl
+    neovim
+    tmux
+    zsh
+    ghostty
+    yazi
+    fastfetch
+    btop
+    ripgrep
+    # waybar
+    eww
+    awww
+    rofi
+    dunst
+    fd
+    fzf
+    zoxide
+    unzip
+    zip
+    jq
+    htop
+    tree
+    gcc
+    gnumake
+    starship
+    sddm-sakura
+  ];
+
+  programs.firefox.enable = true;
+  
+  programs.hyprland = {
+     enable = true;
+     withUWSM = true;
+     xwayland.enable = true;
+  };
+  
+  programs.zsh.enable = true;
+  
+  programs.nix-ld.enable = true;
+
+  nixpkgs.config.allowUnfree = true;
+
+  services.displayManager.sddm = {
+    enable = true;
+    # O greeter em Wayland (weston) não mostrava/movia o cursor; usando X11.
+    # As sessões GNOME e Hyprland continuam rodando em Wayland normalmente.
+    wayland.enable = false;
+    # Tema sakura (astronaut) com seletor de sessão para escolher GNOME ou Hyprland
+    package = pkgs.kdePackages.sddm;
+    theme = "sddm-astronaut-theme";
+    extraPackages = [ sddm-sakura ];
+  };
+
+  # Sessão padrão pré-selecionada (dá pra trocar no seletor do SDDM)
+  services.displayManager.defaultSession = "gnome";
+
+  services.desktopManager.gnome.enable = true;
+  
+  fonts.packages = with pkgs; [
+     nerd-fonts.jetbrains-mono
+     noto-fonts
+     noto-fonts-color-emoji
+  ];
+
+  # Some programs need SUID wrappers, can be configured further or are
+  # started in user sessions.
+  # programs.mtr.enable = true;
+  # programs.gnupg.agent = {
+  #   enable = true;
+  #   enableSSHSupport = true;
+  # };
+
+  # List services that you want to enable:
+
+  # Enable the OpenSSH daemon.
+  # services.openssh.enable = true;
+
+  # Open ports in the firewall.
+  # networking.firewall.allowedTCPPorts = [ ... ];
+  # networking.firewall.allowedUDPPorts = [ ... ];
+  # Or disable the firewall altogether.
+  # networking.firewall.enable = false;
+
+  # Copy the NixOS configuration file and link it from the resulting system
+  # (/run/current-system/configuration.nix). This is useful in case you
+  # accidentally delete configuration.nix.
+  # system.copySystemConfiguration = true;
+
+  # This option defines the first version of NixOS you have installed on this particular machine,
+  # and is used to maintain compatibility with application data (e.g. databases) created on older NixOS versions.
+  #
+  # Most users should NEVER change this value after the initial install, for any reason,
+  # even if you've upgraded your system to a new NixOS release.
+  #
+  # This value does NOT affect the Nixpkgs version your packages and OS are pulled from,
+  # so changing it will NOT upgrade your system - see https://nixos.org/manual/nixos/stable/#sec-upgrading for how
+  # to actually do that.
+  #
+  # This value being lower than the current NixOS release does NOT mean your system is
+  # out of date, out of support, or vulnerable.
+  #
+  # Do NOT change this value unless you have manually inspected all the changes it would make to your configuration,
+  # and migrated your data accordingly.
+  #
+  # For more information, see `man configuration.nix` or https://nixos.org/manual/nixos/stable/options#opt-system.stateVersion .
+  system.stateVersion = "26.05"; # Did you read the comment?
+
+}
+

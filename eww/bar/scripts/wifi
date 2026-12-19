@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+
+status=$(nmcli -t -f DEVICE,STATE dev 2>/dev/null | grep '^wlp2s0:' | cut -d: -f2)
+essid=$(nmcli -t -f DEVICE,CONNECTION dev 2>/dev/null | grep '^wlp2s0:' | cut -d: -f2-)
+
+if [[ "$status" =~ (conectado|connected) ]]; then
+    icon="󰖩"
+    text="${essid}"
+    col="#BD93F9"
+else
+    icon="󰖪"
+    text=""
+    col="#8B668B"
+fi
+
+if [[ "$1" == "--COL" ]]; then
+    echo "$col"
+elif [[ "$1" == "--ESSID" ]]; then
+    echo "$text"
+elif [[ "$1" == "--ICON" ]]; then
+    echo "$icon"
+fi

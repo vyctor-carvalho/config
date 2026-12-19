@@ -1,6 +1,8 @@
 # Arquivos temporários e backups
 *~
 *.bak
+*.bak-*
+*.pre-oh-my-zsh
 *.tmp
 *.swp
 *.swo
@@ -52,7 +54,7 @@ mimeapps.list
 
 # Zsh completion cache
 zsh/.zcompdump*
-zhs/.zsh_history
+zsh/.zsh_history
 
 .ptftp
 # Diretórios gerenciados separadamente ou ainda não selecionados
@@ -62,3 +64,14 @@ zhs/.zsh_history
 # i3/
 # tiling-assistant/
 # monitors.xml
+
+# NixOS / Hyprland: estado e caches que não vão pro git
+mozilla/
+epiphany/
+Thunar/
+gpgui/
+waybar/
+nwg-dock/
+eugh/
+eww/*/.git/
+nvim/.cache/

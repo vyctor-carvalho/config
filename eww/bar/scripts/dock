@@ -1,0 +1,108 @@
+#!/usr/bin/env bash
+# Gera o conteúdo da dock (apps fixados + abertos) e atualiza a cada evento do Hyprland.
+DIR="$HOME/.config/eww/bar"
+APPS="$DIR/dock_apps"
+CLICK="$DIR/scripts/dock-click"
+SIZE=34
+declare -A ICON_CACHE
+
+data_dirs() {
+	echo "$HOME/.local/share" ${XDG_DATA_DIRS//:/ } /run/current-system/sw/share "/etc/profiles/per-user/$USER/share"
+}
+
+# nome de ícone -> caminho do arquivo
+icon_path() {
+	local name="$1" d s f
+	[ -z "$name" ] && return
+	[ -f "$name" ] && { echo "$name"; return; }
+	[ -n "${ICON_CACHE[$name]+x}" ] && { echo "${ICON_CACHE[$name]}"; return; }
+	for s in 256x256 128x128 scalable 512x512 96x96 64x64 48x48 1024x1024 32x32; do
+		for d in $(data_dirs); do
+			for f in "$d/icons/hicolor/$s/apps/$name.png" "$d/icons/hicolor/$s/apps/$name.svg"; do
+				[ -f "$f" ] && { ICON_CACHE[$name]="$f"; echo "$f"; return; }
+			done
+		done
+	done
+	for d in $(data_dirs); do
+		f=$(ls "$d"/icons/*/*/apps/"$name".{png,svg} "$d"/pixmaps/"$name".{png,svg} 2>/dev/null | head -n1)
+		[ -n "$f" ] && { ICON_CACHE[$name]="$f"; echo "$f"; return; }
+	done
+	ICON_CACHE[$name]=""
+}
+
+# classe -> nome de ícone (via arquivo .desktop)
+icon_for_class() {
+	local cls="$1" d f
+	for d in $(data_dirs); do
+		for f in "$d/applications/$cls.desktop" "$d/applications/${cls,,}.desktop"; do
+			[ -f "$f" ] && { grep -m1 '^Icon=' "$f" | cut -d= -f2; return; }
+		done
+	done
+	for d in $(data_dirs); do
+		f=$(grep -l -i -m1 "^StartupWMClass=$cls\$" "$d"/applications/*.desktop 2>/dev/null | head -n1)
+		[ -n "$f" ] && { grep -m1 '^Icon=' "$f" | cut -d= -f2; return; }
+	done
+	echo "$cls"
+}
+
+trim() { local s="$1"; s="${s#"${s%%[![:space:]]*}"}"; echo "${s%"${s##*[![:space:]]}"}"; }
+esc() { local s="${1//\\/\\\\}"; echo "${s//\"/\\\"}"; }
+
+item() { # classe nome ícone estado(fixo/aberto) rodando ativo
+	local cls="$1" name="$2" icon="$3" running="$4" active="$5" path cls_css img
+	path=$(icon_path "$icon")
+	cls_css="dock_item"
+	[ "$running" = 1 ] && cls_css="$cls_css running"
+	[ "$active" = 1 ] && cls_css="$cls_css focused"
+	if [ -n "$path" ]; then
+		img="(image :path \"$(esc "$path")\" :image-width $SIZE :image-height $SIZE)"
+	else
+		img="(label :class \"dock_fallback\" :text \"$(esc "${name:0:1}")\")"
+	fi
+	printf ' (eventbox :cursor "pointer" :onmiddleclick "%s new \\"%s\\" &" (button :class "%s" :tooltip "%s" :onclick "%s focus \\"%s\\" &" (box :orientation "v" :space-evenly false :spacing 3 %s (box :class "dock_dot" :halign "center"))))' \
+		"$CLICK" "$(esc "$cls")" "$cls_css" "$(esc "$name")" "$CLICK" "$(esc "$cls")" "$img"
+}
+
+render() {
+	local clients active_cls out="" cls cmd name icon line seen=" "
+	clients=$(hyprctl clients -j 2>/dev/null | jq -r '.[] | select(.workspace.id > 0 and .mapped) | .class' | sort -u)
+	active_cls=$(hyprctl activewindow -j 2>/dev/null | jq -r '.class // empty')
+
+	out="(box :class \"dock\" :space-evenly false :spacing 4"
+	out="$out (button :class \"dock_item dock_launcher\" :tooltip \"aplicativos\" :onclick \"rofi -show drun &\" (label :text \"\"))"
+	out="$out (box :class \"dock_sep\")"
+
+	while IFS= read -r line; do
+		[[ -z "$line" || "$line" == \#* ]] && continue
+		IFS='|' read -r cls cmd name icon <<<"$line"
+		cls=$(trim "$cls"); name=$(trim "$name"); icon=$(trim "$icon")
+		[ -z "$icon" ] && icon=$(icon_for_class "$cls")
+		local run=0 act=0
+		grep -qixF "$cls" <<<"$clients" && run=1
+		[ "${active_cls,,}" = "${cls,,}" ] && act=1
+		out="$out$(item "$cls" "${name:-$cls}" "$icon" $run $act)"
+		seen="$seen${cls,,} "
+	done <"$APPS"
+
+	local extra=""
+	while IFS= read -r cls; do
+		[ -z "$cls" ] && continue
+		[[ "$seen" == *" ${cls,,} "* ]] && continue
+		local act=0
+		[ "$active_cls" = "$cls" ] && act=1
+		extra="$extra$(item "$cls" "$cls" "$(icon_for_class "$cls")" 1 $act)"
+	done <<<"$clients"
+	[ -n "$extra" ] && out="$out (box :class \"dock_sep\")$extra"
+
+	echo "$out)"
+}
+
+render
+
+SOCKET="$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket2.sock"
+[ -S "$SOCKET" ] || SOCKET=$(find "/run/user/$(id -u)/hypr" -name ".socket2.sock" 2>/dev/null | head -n 1)
+nc -U "$SOCKET" 2>/dev/null | while read -r line; do
+	case "$line" in
+		activewindow\>\>*|openwindow*|closewindow*|movewindow*) render ;;
+	esac
+done
