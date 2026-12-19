@@ -57,13 +57,10 @@ zsh/.zcompdump*
 zsh/.zsh_history
 
 .ptftp
-# Diretórios gerenciados separadamente ou ainda não selecionados
-# Descomente somente se não quiser versioná-los:
-# gtk-3.0/
-# gtk-4.0/
-# i3/
-# tiling-assistant/
-# monitors.xml
+# Restos do Ubuntu: i3 sem uso, estado do tiling-assistant, units snap
+i3/
+tiling-assistant/
+systemd/
 
 # NixOS / Hyprland: estado e caches que não vão pro git
 mozilla/
