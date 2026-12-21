@@ -52,13 +52,42 @@ mimeapps.list
 
 # Zsh completion cache
 zsh/.zcompdump*
-zhs/.zsh_history
+zsh/.zsh_history
 
 .ptftp
-# Diretórios gerenciados separadamente ou ainda não selecionados
-# Descomente somente se não quiser versioná-los:
-# gtk-3.0/
-# gtk-4.0/
-# i3/
-# tiling-assistant/
-# monitors.xml
+
+# Apps que guardam estado/credenciais, não configuração
+Google/
+Android Open Source Project/
+antigravity/
+cursor/
+ai.l0ng.openidea/
+lazygit/state.yml
+
+# cmus: só o rc (config) vai pro git
+cmus/*
+!cmus/rc
+
+# Claude Code (~/.claude -> ~/.config/claude)
+# Só a configuração pessoal vai pro git; histórico, sessões,
+# credenciais, cache, plugins e memórias ficam de fora.
+claude/*
+!claude/settings.json
+!claude/statusline-command.sh
+!claude/CLAUDE.md
+!claude/keybindings.json
+!claude/agents/
+!claude/commands/
+!claude/hooks/
+!claude/skills/
+claude/skills/synced/
+
+# Vazios, só com valores padrão ou gerados pelo Ubuntu/GNOME:
+# não servem para outras máquinas (ex.: NixOS)
+i3/
+paperwm/
+forge/
+tiling-assistant/
+gtk-3.0/settings.ini
+gtk-4.0/settings.ini
+systemd/user/**/snap.*

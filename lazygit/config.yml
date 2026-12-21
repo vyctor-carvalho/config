@@ -1,0 +1,33 @@
+# Tema Sakura Matrix
+gui:
+  nerdFontsVersion: "3"
+  border: rounded
+  theme:
+    activeBorderColor:
+      - "#FF79C6"
+      - bold
+    inactiveBorderColor:
+      - "#5A4A66"
+    searchingActiveBorderColor:
+      - "#39FF14"
+      - bold
+    optionsTextColor:
+      - "#BD93F9"
+    selectedLineBgColor:
+      - "#211927"
+    inactiveViewSelectedLineBgColor:
+      - "#16121D"
+    cherryPickedCommitFgColor:
+      - "#050505"
+    cherryPickedCommitBgColor:
+      - "#00FFB3"
+    markedBaseCommitFgColor:
+      - "#050505"
+    markedBaseCommitBgColor:
+      - "#F1FA8C"
+    unstagedChangesColor:
+      - "#FF5555"
+    defaultFgColor:
+      - "#F5DDF5"
+  authorColors:
+    "*": "#39FF14"

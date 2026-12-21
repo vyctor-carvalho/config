@@ -78,9 +78,28 @@ plugins=(
 
 source $ZSH/oh-my-zsh.sh
 
+# Configuração co Android sdk
+
+export ANDROID_HOME="$HOME/Android/Sdk"
+export ANDROID_SDK_ROOT="$ANDROID_HOME"
+
+export PATH="$PATH:$ANDROID_HOME/emulator"
+export PATH="$PATH:$ANDROID_HOME/platform-tools"
+export PATH="$PATH:$ANDROID_HOME/cmdline-tools/latest/bin"
+
 # Configuração do Starship
 
 eval "$(starship init zsh)"
+
+# export STARSHIP_CONFIG=~/.config/starship/starship.toml
+
+# Tema Sakura Matrix: fzf e sugestões
+export FZF_DEFAULT_OPTS="--color=fg:#F5DDF5,bg:-1,hl:#39FF14 \
+--color=fg+:#FF79C6,bg+:#211927,hl+:#69FF47 \
+--color=info:#BD93F9,prompt:#39FF14,pointer:#FF79C6,marker:#00FFB3 \
+--color=spinner:#FF79C6,header:#8B668B,border:#5A4A66 \
+--border=rounded --prompt='❯ ' --pointer='▶' --marker='✓'"
+export ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=#8B668B"
 
 # Configuração do  z
 

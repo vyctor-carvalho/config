@@ -1,3 +1,20 @@
 -- Keymaps are automatically loaded on the VeryLazy event
 -- Default keymaps that are always set: https://github.com/LazyVim/LazyVim/blob/main/lua/lazyvim/config/keymaps.lua
 -- Add any additional keymaps here
+
+-- -- Disable arrow keys in insert mode
+-- vim.keymap.set("i", "<Up>", "<Nop>")
+-- vim.keymap.set("i", "<Down>", "<Nop>")
+-- vim.keymap.set("i", "<Left>", "<Nop>")
+-- vim.keymap.set("i", "<Right>", "<Nop>")
+--
+-- -- Insert mode navigation
+-- vim.keymap.set("i", "<C-h>", "<Left>")
+-- vim.keymap.set("i", "<C-j>", "<Down>")
+-- vim.keymap.set("i", "<C-k>", "<Up>")
+-- vim.keymap.set("i", "<C-l>", "<Right>")
+--
+-- -- Remapeando o Signature pra poder o C-k funcionar
+-- vim.keymap.set("i", "<C-s>", function()
+--   vim.lsp.buf.signature_help()
+-- end, { desc = "Signature Help" })

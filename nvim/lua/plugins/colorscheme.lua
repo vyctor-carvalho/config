@@ -16,7 +16,6 @@ return {
 
     config = function()
       themes.setup()
-      themes.apply("tokyonight", "sakura")
     end,
   },
 
@@ -53,7 +52,10 @@ return {
   {
     "LazyVim/LazyVim",
     opts = {
-      colorscheme = "cyberdream",
+      -- Troque com :Theme <nome>; temas e padrão em lua/themes/
+      colorscheme = function()
+        require("themes").load()
+      end,
     },
   },
 }
