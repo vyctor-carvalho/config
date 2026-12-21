@@ -145,7 +145,7 @@ bindkey -M vicmd 'j' down-line-or-history
 bindkey -M vicmd 'k' up-line-or-history
 bindkey -M vicmd 'l' forward-char
 
-alias dcdup="docker compsose down -v && docker compose up"
+alias dcdup="docker compose down -v && docker compose up"
 
 alias gits="git status"
 
