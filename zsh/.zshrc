@@ -93,13 +93,28 @@ eval "$(starship init zsh)"
 
 # export STARSHIP_CONFIG=~/.config/starship/starship.toml
 
-# Tema Sakura Matrix: fzf e sugestões
-export FZF_DEFAULT_OPTS="--color=fg:#F5DDF5,bg:-1,hl:#39FF14 \
---color=fg+:#FF79C6,bg+:#211927,hl+:#69FF47 \
---color=info:#BD93F9,prompt:#39FF14,pointer:#FF79C6,marker:#00FFB3 \
---color=spinner:#FF79C6,header:#8B668B,border:#5A4A66 \
---border=rounded --prompt='❯ ' --pointer='▶' --marker='✓'"
-export ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=#8B668B"
+# Troca o tema de todos os programas: `tema` abre a lista, `tema <nome>` troca direto
+tema() { "$HOME/.config/temas/tema" "$@" }
+_tema() { compadd -- "$HOME"/.config/temas/paletas/*.sh(N:t:r) }
+compdef _tema tema
+
+# Gera os arquivos de cores se faltarem ou se um pull trouxer modelos/paletas novos
+() {
+  local gerado="$HOME/.config/zsh/tema.zsh"
+  local -a novos=("$HOME"/.config/temas/{modelos,paletas}/*(N))
+  local f
+  for f in $novos; do
+    if [[ ! -e "$gerado" || "$f" -nt "$gerado" ]]; then
+      tema -a
+      return
+    fi
+  done
+}
+
+# Cores do fzf e das sugestões; relidas a cada prompt para seguir a troca de tema
+_carregar_tema() { [[ -r "$HOME/.config/zsh/tema.zsh" ]] && source "$HOME/.config/zsh/tema.zsh" }
+autoload -Uz add-zsh-hook
+add-zsh-hook precmd _carregar_tema
 
 # Configuração do  z
 

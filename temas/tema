@@ -1,0 +1,98 @@
+#!/usr/bin/env bash
+# Troca o tema de todos os programas de uma vez.
+#   tema          escolhe numa lista
+#   tema <nome>   troca direto
+#   tema -l       lista os temas
+#   tema -a       regera os arquivos com o último tema (o .zshrc usa após um pull)
+#
+# Cada tema é uma paleta em paletas/<nome>.sh, aplicada aos arquivos de modelos/.
+# O Neovim usa o tema de mesmo nome em nvim/lua/themes/.
+set -euo pipefail
+
+raiz="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+config="$(dirname "$raiz")"
+paletas="$raiz/paletas"
+padrao="sakura-matrix"
+estado="${XDG_STATE_HOME:-$HOME/.local/state}"
+estado_geral="$estado/tema"
+estado_nvim="$estado/nvim/theme"
+regerar=
+
+# modelo -> arquivo gerado
+declare -A destinos=(
+  [ghostty.conf]=ghostty/tema.conf
+  [tmux.conf]=tmux/tema.conf
+  [yazi.toml]=yazi/theme.toml
+  [lazygit.yml]=lazygit/config.yml
+  [cava]=cava/config
+  [zsh.zsh]=zsh/tema.zsh
+)
+
+listar() {
+  local p
+  for p in "$paletas"/*.sh; do basename "$p" .sh; done
+}
+
+case "${1-}" in
+  -l | --list) listar; exit ;;
+  -a | --atualizar)
+    regerar=1
+    nome="$(cat "$estado_geral" 2>/dev/null || true)"
+    [ -n "$nome" ] && [ -f "$paletas/$nome.sh" ] || nome="$padrao" ;;
+  -h | --help) sed -n '2,6s/^# \{0,1\}//p' "${BASH_SOURCE[0]}"; exit ;;
+  "")
+    if command -v fzf >/dev/null && [ -t 0 ]; then
+      nome="$(listar | fzf --prompt='Tema ❯ ' --height=~50%)" || exit 0
+    else
+      listar; exit
+    fi ;;
+  *) nome="$1" ;;
+esac
+
+if [[ "$nome" == */* || ! -f "$paletas/$nome.sh" ]]; then
+  { echo "Tema desconhecido: $nome"; echo "Disponíveis:"; listar | sed 's/^/  /'; } >&2
+  exit 1
+fi
+
+# shellcheck disable=SC1090
+source "$paletas/$nome.sh"
+for i in "${!cores[@]}"; do printf -v "cor$i" '%s' "${cores[$i]}"; done
+
+# Monta tudo antes de gravar: se faltar uma cor, nenhum arquivo muda
+declare -A saida
+for modelo in "${!destinos[@]}"; do
+  texto_modelo="$(<"$raiz/modelos/$modelo")"
+  while [[ "$texto_modelo" =~ \{\{([a-z_0-9]+)\}\} ]]; do
+    chave="${BASH_REMATCH[1]}"
+    [ -n "${!chave-}" ] || { echo "Falta a cor '$chave' em $nome.sh" >&2; exit 1; }
+    texto_modelo="${texto_modelo//"{{$chave}}"/"${!chave}"}"
+  done
+  saida[$modelo]="$texto_modelo"
+done
+
+for modelo in "${!destinos[@]}"; do
+  destino="$config/${destinos[$modelo]}"
+  mkdir -p "$(dirname "$destino")"
+  printf '%s\n' "${saida[$modelo]}" >"$destino"
+done
+mkdir -p "$estado/nvim"
+echo "$nome" >"$estado_geral"
+# Ao regerar, respeita o tema que o Neovim já tiver salvo
+[ -n "$regerar" ] && [ -f "$estado_nvim" ] || echo "$nome" >"$estado_nvim"
+
+# Recarrega o que já está aberto; quem não estiver rodando é ignorado
+tmux source-file "$config/tmux/tema.conf" 2>/dev/null || true
+# Antes da 1.2 o Ghostty não trata o SIGUSR2 e seria encerrado por ele.
+# No NixOS o processo se chama .ghostty-wrapped (cortado em 15 letras).
+versao="$(ghostty +version 2>/dev/null | sed -n '1s/^Ghostty \([0-9.]*\).*/\1/p' || true)"
+if [ -n "$versao" ] && [ "$(printf '%s\n' 1.2 "$versao" | sort -V | head -n1)" = 1.2 ]; then
+  pkill -USR2 -u "$UID" -x '(\.ghostty-wrappe|ghostty)' 2>/dev/null || true
+fi
+pkill -USR1 -u "$UID" -x cava 2>/dev/null || true
+[ -n "$regerar" ] && exit 0
+for soquete in "${XDG_RUNTIME_DIR:-/run/user/$UID}"/nvim.*; do
+  [ -S "$soquete" ] || continue
+  timeout 2 nvim --server "$soquete" --remote-expr "execute('Theme $nome')" >/dev/null 2>&1 || true
+done
+
+echo "Tema: $nome (reabra yazi e lazygit se estiverem abertos)"

@@ -1,33 +1,33 @@
-# Tema Sakura Matrix
+# Gerado pelo comando `tema`: edite o modelo em ~/.config/temas/modelos/lazygit.yml
 gui:
   nerdFontsVersion: "3"
   border: rounded
   theme:
     activeBorderColor:
-      - "#FF79C6"
+      - "{{primaria}}"
       - bold
     inactiveBorderColor:
-      - "#5A4A66"
+      - "{{cor8}}"
     searchingActiveBorderColor:
-      - "#39FF14"
+      - "{{secundaria}}"
       - bold
     optionsTextColor:
-      - "#BD93F9"
+      - "{{terciaria}}"
     selectedLineBgColor:
-      - "#211927"
+      - "{{superficie}}"
     inactiveViewSelectedLineBgColor:
-      - "#16121D"
+      - "{{cor0}}"
     cherryPickedCommitFgColor:
-      - "#050505"
+      - "{{fundo}}"
     cherryPickedCommitBgColor:
-      - "#00FFB3"
+      - "{{quaternaria}}"
     markedBaseCommitFgColor:
-      - "#050505"
+      - "{{fundo}}"
     markedBaseCommitBgColor:
-      - "#F1FA8C"
+      - "{{cor3}}"
     unstagedChangesColor:
-      - "#FF5555"
+      - "{{cor1}}"
     defaultFgColor:
-      - "#F5DDF5"
+      - "{{texto}}"
   authorColors:
-    "*": "#39FF14"
+    "*": "{{secundaria}}"
