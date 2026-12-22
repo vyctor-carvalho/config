@@ -76,3 +76,38 @@ nwg-dock/
 eugh/
 eww/*/.git/
 nvim/.cache/
+
+# Apps que guardam estado/credenciais, não configuração
+Google/
+Android Open Source Project/
+antigravity/
+cursor/
+ai.l0ng.openidea/
+lazygit/state.yml
+
+# Extensões do GNOME só com valores padrão
+forge/
+paperwm/
+
+# Gerados pelo comando `tema` da branch ubunto-24
+ghostty/tema.conf
+tmux/tema.conf
+zsh/tema.zsh
+
+# cmus: só o rc (config) vai pro git
+cmus/*
+!cmus/rc
+
+# Claude Code (~/.claude -> ~/.config/claude)
+# Só a configuração pessoal vai pro git; histórico, sessões,
+# credenciais, cache, plugins e memórias ficam de fora.
+claude/*
+!claude/settings.json
+!claude/statusline-command.sh
+!claude/CLAUDE.md
+!claude/keybindings.json
+!claude/agents/
+!claude/commands/
+!claude/hooks/
+!claude/skills/
+claude/skills/synced/

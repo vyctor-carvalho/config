@@ -239,6 +239,8 @@ in
     unzip
     zip
     jq
+    lazygit
+    cava
     htop
     tree
     gcc

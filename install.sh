@@ -31,6 +31,12 @@ if [ ! -f /etc/nixos/hardware-configuration.nix ]; then
 	sudo nixos-generate-config
 fi
 
+# O Claude Code lê ~/.claude; a config dele fica versionada em ~/.config/claude
+if [ ! -e "$HOME/.claude" ]; then
+	echo ">> Ligando ~/.claude a $DIR/claude"
+	ln -s "$DIR/claude" "$HOME/.claude"
+fi
+
 echo ">> Aplicando o sistema ($HOST)"
 sudo nixos-rebuild switch --flake "$DIR#$HOST" --impure
 
