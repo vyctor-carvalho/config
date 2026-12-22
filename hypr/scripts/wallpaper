@@ -1,0 +1,200 @@
+#!/usr/bin/env bash
+# Troca de wallpaper só pelo teclado (awww + rofi).
+#
+#   wallpaper pick          seletor com miniaturas (padrão)
+#                             Enter aplica · Esc fecha · Alt+r aleatório
+#                             Alt+d trocar pasta · Alt+a liga/desliga automático
+#   wallpaper next | prev   próximo / anterior da pasta atual
+#   wallpaper random        aleatório da pasta atual (embaralha: só repete
+#                           depois de passar por todas)
+#   wallpaper dir [pasta]   troca a pasta atual (sem argumento abre menu)
+#   wallpaper auto [min]    liga/desliga troca aleatória a cada N min (padrão 10)
+#   wallpaper autostart     usado no início do Hyprland (religa o automático)
+#
+# A pasta atual fica salva; o padrão é ~/Imagens/Wallpapers.
+
+DEFAULT_DIR="$HOME/Imagens/Wallpapers"
+STATE="${XDG_STATE_HOME:-$HOME/.local/state}/wallpaper"
+SELF="$(readlink -f "$0")"
+mkdir -p "$STATE"
+
+notify() { notify-send -a wallpaper -i preferences-desktop-wallpaper "Wallpaper" "$1" 2>/dev/null; }
+pretty() { echo "${1/#$HOME/\~}"; }
+
+WALL_DIR=$(cat "$STATE/dir" 2>/dev/null)
+[ -d "$WALL_DIR" ] || WALL_DIR="$DEFAULT_DIR"
+
+list_images() {
+	find -L "$1" -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' \
+		-o -iname '*.png' -o -iname '*.webp' -o -iname '*.gif' \) 2>/dev/null | sort
+}
+mapfile -t walls < <(list_images "$WALL_DIR")
+
+awww query >/dev/null 2>&1 || { awww-daemon & sleep 0.5; }
+current=$(awww query 2>/dev/null | sed -n 's/.*image: //p' | head -1)
+
+set_wall() {
+	awww img "$1" --transition-type grow --transition-pos 0.5,0.5 \
+		--transition-duration 1.2 --transition-fps 60
+}
+
+need_images() {
+	if [ ${#walls[@]} -eq 0 ]; then
+		notify "Nenhuma imagem em $(pretty "$WALL_DIR")"
+		exit 1
+	fi
+}
+
+index_of_current() {
+	for i in "${!walls[@]}"; do
+		[ "${walls[$i]}" = "$current" ] && { echo "$i"; return; }
+	done
+	echo -1
+}
+
+# --- aleatório com "saquinho": sorteia sem repetir até usar todas ---------
+do_random() {
+	need_images
+	local bag="$STATE/bag" pick=""
+	if [ "$(head -1 "$bag" 2>/dev/null)" != "$WALL_DIR" ]; then : >"$bag"; fi
+	while :; do
+		pick=$(sed -n 2p "$bag" 2>/dev/null)
+		if [ -z "$pick" ]; then
+			# saquinho vazio: embaralha de novo (sem começar pela atual)
+			{ echo "$WALL_DIR"; printf '%s\n' "${walls[@]}" | grep -vxF -- "$current" | shuf
+				[ ${#walls[@]} -eq 1 ] && echo "${walls[0]}"; } >"$bag"
+			pick=$(sed -n 2p "$bag")
+		fi
+		sed -i 2d "$bag"
+		[ -f "$pick" ] && break # pula imagens que foram apagadas
+	done
+	set_wall "$pick"
+}
+
+# --- troca automática ------------------------------------------------------
+auto_running() { [ -f "$STATE/auto.pid" ] && kill -0 "$(cat "$STATE/auto.pid")" 2>/dev/null; }
+
+auto_start() {
+	local min="$1"
+	echo "$min" >"$STATE/auto"
+	setsid -f bash -c 'echo $$ >"$1"; while sleep "$(($2 * 60))"; do "$3" random; done' \
+		_ "$STATE/auto.pid" "$min" "$SELF" >/dev/null 2>&1
+}
+
+auto_stop() {
+	auto_running && kill "$(cat "$STATE/auto.pid")"
+	rm -f "$STATE/auto.pid" "$STATE/auto"
+}
+
+do_auto() {
+	if auto_running; then
+		auto_stop
+		notify "Troca automática desligada"
+	else
+		local min="${1:-10}"
+		auto_start "$min"
+		notify "Troca automática a cada $min min\n$(pretty "$WALL_DIR")"
+	fi
+}
+
+# --- troca de pasta --------------------------------------------------------
+set_dir() {
+	local d="${1/#\~/$HOME}"
+	d=$(readlink -f "$d")
+	if [ ! -d "$d" ]; then notify "Pasta não existe: $1"; return 1; fi
+	local n; n=$(list_images "$d" | wc -l)
+	if [ "$n" -eq 0 ]; then notify "Nenhuma imagem em $(pretty "$d")"; return 1; fi
+	echo "$d" >"$STATE/dir"
+	WALL_DIR="$d"
+	mapfile -t walls < <(list_images "$WALL_DIR")
+	notify "Pasta: $(pretty "$d") ($n imagens)"
+}
+
+choose_dir() {
+	declare -A path_of
+	local entries=() d n label
+	while IFS= read -r d; do
+		[ -n "${path_of[x$d]}" ] && continue
+		n=$(list_images "$d" | wc -l)
+		[ "$n" -eq 0 ] && continue
+		label="$(pretty "$d")  ($n)"
+		[ "$d" = "$WALL_DIR" ] && label="● $label" || label="  $label"
+		[ "$d" = "$DEFAULT_DIR" ] && label="$label  · padrão"
+		path_of[x$d]=1
+		path_of["$label"]="$d"
+		entries+=("$label")
+	done < <(
+		echo "$DEFAULT_DIR"
+		echo "$WALL_DIR"
+		find -L "$HOME/Imagens" -maxdepth 3 -type d 2>/dev/null | sort
+		echo "$HOME/Downloads"
+	)
+	local sel
+	sel=$(printf '%s\n' "${entries[@]}" | rofi -dmenu -i -p "󰉋 pasta" \
+		-mesg "Escolha a pasta, ou digite um caminho (ex: ~/Downloads/anime)" \
+		-theme-str 'window { width: 640px; } listview { lines: 8; }')
+	[ -z "$sel" ] && return 1
+	set_dir "${path_of[$sel]:-$sel}"
+}
+
+# --- seletor com miniaturas ------------------------------------------------
+do_pick() {
+	pkill -x rofi && exit 0
+	while :; do
+		need_images
+		local sel choice code auto_lbl
+		sel=$(index_of_current); [ "$sel" -lt 0 ] && sel=0
+		auto_running && auto_lbl="ligado ($(cat "$STATE/auto" 2>/dev/null) min)" || auto_lbl="desligado"
+		choice=$(
+			for w in "${walls[@]}"; do
+				printf '%s\0icon\x1f%s\n' "$(basename "${w%.*}")" "$w"
+			done | rofi -dmenu -i -p "󰸉 wallpaper" -show-icons -no-custom -format i \
+				-selected-row "$sel" \
+				-mesg "󰉋 $(pretty "$WALL_DIR") · automático: $auto_lbl
+<b>Alt+r</b> aleatório   <b>Alt+d</b> trocar pasta   <b>Alt+a</b> automático" \
+				-markup \
+				-kb-custom-1 "Alt+r" -kb-custom-2 "Alt+d" -kb-custom-3 "Alt+a" \
+				-kb-row-left "Left,Alt+h" -kb-row-right "Right,Alt+l" \
+				-kb-move-char-back "Control+b" -kb-move-char-forward "Control+f" \
+				-kb-mode-previous "" -kb-mode-next "" \
+				-theme-str '
+					window   { width: 1000px; }
+					textbox  { horizontal-align: 0.5; text-color: #BD93F9; }
+					listview { columns: 4; lines: 2; flow: horizontal; spacing: 12px; fixed-columns: true; }
+					element  { orientation: vertical; padding: 8px; spacing: 6px; border-radius: 10px; }
+					element-icon { size: 210px; horizontal-align: 0.5; }
+					element-text { horizontal-align: 0.5; font: "JetBrainsMono Nerd Font 9"; }
+				'
+		)
+		code=$?
+		case $code in
+		0) [ -n "$choice" ] && set_wall "${walls[$choice]}"; return ;;
+		10) do_random; return ;;
+		11) choose_dir; current="" ;;   # reabre o seletor já na pasta nova
+		12) do_auto; return ;;
+		*) return ;;
+		esac
+	done
+}
+
+case "${1:-pick}" in
+pick) do_pick ;;
+next | prev)
+	need_images
+	i=$(index_of_current)
+	n=${#walls[@]}
+	if [ "$1" = next ]; then i=$(((i + 1) % n)); else i=$(((i - 1 + n) % n)); fi
+	set_wall "${walls[$i]}"
+	;;
+random) do_random ;;
+dir) if [ -n "$2" ]; then set_dir "$2"; else choose_dir; fi ;;
+auto) do_auto "$2" ;;
+autostart)
+	min=$(cat "$STATE/auto" 2>/dev/null)
+	[ -n "$min" ] && ! auto_running && auto_start "$min"
+	;;
+*)
+	echo "uso: $(basename "$0") [pick|next|prev|random|dir [pasta]|auto [min]]" >&2
+	exit 1
+	;;
+esac

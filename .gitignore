@@ -12,6 +12,10 @@
 session/
 gnome-initial-setup-done
 .gsd-keyboard.settings-ported
+# Cópia do papel de parede que o GNOME gera
+background
+# Hardware é de cada máquina: fica em /etc/nixos (gerado na instalação)
+nixos/hardware-configuration.nix
 monitors.xml
 GNOME-xdg-terminals.list
 ubuntu-xdg-terminals.list

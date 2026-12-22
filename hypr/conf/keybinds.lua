@@ -1,0 +1,109 @@
+-- Atalhos de teclado
+-- See https://wiki.hypr.land/Configuring/Basics/Binds/
+--
+-- Use bind(teclas, ação, "descrição", opções). A descrição aparece
+-- na lista de atalhos (SUPER + F1).
+
+local p = require("conf.programs")
+local mainMod = "SUPER"
+
+local function bind(keys, dispatcher, desc, opts)
+	opts = opts or {}
+	opts.description = desc
+	return hl.bind(keys, dispatcher, opts)
+end
+
+local function mod(keys)
+	return mainMod .. " + " .. keys
+end
+
+-- =========================
+-- AJUDA
+-- =========================
+bind(mod("F1"), hl.dsp.exec_cmd("~/.config/hypr/scripts/keybinds"), "Mostrar todos os atalhos")
+
+-- =========================
+-- PROGRAMAS
+-- =========================
+bind(mod("T"), hl.dsp.exec_cmd(p.terminal), "Abrir terminal")
+bind(mod("E"), hl.dsp.exec_cmd(p.fileManager), "Abrir gerenciador de arquivos (yazi)")
+bind(mod("R"), hl.dsp.exec_cmd(p.menu), "Abrir menu de apps (rofi)")
+bind(mod("Y"), hl.dsp.exec_cmd(p.browser), "Abrir navegador")
+bind(mod("B"), hl.dsp.exec_cmd(p.ebar .. "/launch_bar"), "Mostrar/ocultar barra")
+bind(mod("N"), hl.dsp.exec_cmd(p.ebar .. "/scripts/pop calendar"), "Calendário")
+bind(mod("A"), hl.dsp.exec_cmd(p.ebar .. "/scripts/pop audio"), "Mixer de áudio")
+
+-- Wallpaper (imagens em ~/Imagens/Wallpapers)
+local wall = "~/.config/hypr/scripts/wallpaper"
+bind(mod("W"), hl.dsp.exec_cmd(wall .. " pick"), "Escolher wallpaper")
+bind(mod("SHIFT + W"), hl.dsp.exec_cmd(wall .. " next"), "Próximo wallpaper")
+bind(mod("CTRL + W"), hl.dsp.exec_cmd(wall .. " prev"), "Wallpaper anterior")
+bind(mod("ALT + W"), hl.dsp.exec_cmd(wall .. " random"), "Wallpaper aleatório")
+bind(
+	mod("M"),
+	hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"),
+	"Sair do Hyprland"
+)
+
+-- =========================
+-- JANELAS
+-- =========================
+bind(mod("Q"), hl.dsp.window.close(), "Fechar janela")
+bind(mod("C"), hl.dsp.window.close(), "Fechar janela")
+bind(mod("V"), hl.dsp.window.float({ action = "toggle" }), "Alternar janela flutuante")
+bind(mod("F"), hl.dsp.window.fullscreen(), "Tela cheia")
+bind(mod("P"), hl.dsp.window.pseudo(), "Pseudo-tile")
+bind(mod("J"), hl.dsp.layout("togglesplit"), "Alternar divisão (dwindle)")
+
+-- Foco: CTRL + ALT + H/J/K/L
+bind("CTRL + ALT + H", hl.dsp.focus({ direction = "left" }), "Focar janela à esquerda")
+bind("CTRL + ALT + L", hl.dsp.focus({ direction = "right" }), "Focar janela à direita")
+bind("CTRL + ALT + K", hl.dsp.focus({ direction = "up" }), "Focar janela acima")
+bind("CTRL + ALT + J", hl.dsp.focus({ direction = "down" }), "Focar janela abaixo")
+
+-- Mover: SUPER + SHIFT + H/J/K/L
+bind(mod("SHIFT + H"), hl.dsp.window.move({ direction = "left" }), "Mover janela para a esquerda")
+bind(mod("SHIFT + J"), hl.dsp.window.move({ direction = "down" }), "Mover janela para baixo")
+bind(mod("SHIFT + K"), hl.dsp.window.move({ direction = "up" }), "Mover janela para cima")
+bind(mod("SHIFT + L"), hl.dsp.window.move({ direction = "right" }), "Mover janela para a direita")
+
+-- Mouse: SUPER + botão esquerdo/direito arrastando
+bind(mod("mouse:272"), hl.dsp.window.drag(), "Arrastar janela", { mouse = true })
+bind(mod("mouse:273"), hl.dsp.window.resize(), "Redimensionar janela", { mouse = true })
+
+-- =========================
+-- WORKSPACES
+-- =========================
+for i = 1, 10 do
+	local key = i % 10
+	bind(mod(key), hl.dsp.focus({ workspace = i }), "Ir para workspace " .. i)
+	bind(mod("SHIFT + " .. key), hl.dsp.window.move({ workspace = i }), "Mover janela para workspace " .. i)
+end
+
+bind("SUPER + ALT + H", hl.dsp.focus({ workspace = "-1" }), "Workspace anterior")
+bind("SUPER + ALT + L", hl.dsp.focus({ workspace = "+1" }), "Próximo workspace")
+bind(mod("mouse_down"), hl.dsp.focus({ workspace = "e-1" }), "Workspace anterior (scroll)")
+bind(mod("mouse_up"), hl.dsp.focus({ workspace = "e+1" }), "Próximo workspace (scroll)")
+
+-- Workspaces especiais
+bind(mod("S"), hl.dsp.workspace.toggle_special("magic"), "Mostrar/ocultar workspace magic")
+bind(mod("SHIFT + S"), hl.dsp.window.move({ workspace = "special:magic" }), "Mover janela para magic")
+bind(mod("D"), hl.dsp.workspace.toggle_special("desktop"), "Mostrar/ocultar workspace desktop")
+bind(mod("SHIFT + D"), hl.dsp.window.move({ workspace = "special:desktop" }), "Mover janela para desktop")
+
+-- =========================
+-- ÁUDIO, BRILHO E MÍDIA
+-- =========================
+local hw = { locked = true, repeating = true }
+bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), "Aumentar volume", hw)
+bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), "Diminuir volume", hw)
+bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), "Mutar som", hw)
+bind("XF86AudioMicMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), "Mutar microfone", hw)
+bind("XF86MonBrightnessUp", hl.dsp.exec_cmd(p.ebar .. "/scripts/brightness up 5"), "Aumentar brilho", { locked = true, repeating = true })
+bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(p.ebar .. "/scripts/brightness down 5"), "Diminuir brilho", { locked = true, repeating = true })
+
+-- Requer playerctl
+bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), "Próxima música", { locked = true })
+bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), "Play/pause", { locked = true })
+bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), "Play/pause", { locked = true })
+bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), "Música anterior", { locked = true })

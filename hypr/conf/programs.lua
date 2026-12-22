@@ -1,0 +1,8 @@
+-- Programas usados nos atalhos e no autostart
+return {
+	terminal = "ghostty",
+	fileManager = "ghostty -e yazi",
+	menu = "rofi -show drun",
+	browser = "firefox",
+	ebar = "~/.config/eww/bar", -- barra eww (tema sakura)
+}

@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Lista todos os atalhos ativos do Hyprland (lidos ao vivo via hyprctl) no rofi.
+# Atalhos sem descrição aparecem com o nome da ação.
+
+pkill -x rofi && exit 0
+
+hyprctl binds -j | jq -r '
+  def mods:
+    [ (if . / 64 | floor % 2 == 1 then "SUPER" else empty end),
+      (if . / 4  | floor % 2 == 1 then "CTRL"  else empty end),
+      (if . / 8  | floor % 2 == 1 then "ALT"   else empty end),
+      (if .      % 2 == 1         then "SHIFT" else empty end) ];
+  def keyname:
+    if . == "mouse:272" then "botão esquerdo"
+    elif . == "mouse:273" then "botão direito"
+    elif . == "mouse_down" then "scroll ↓"
+    elif . == "mouse_up" then "scroll ↑"
+    else . end;
+  .[]
+  | ((.modmask | mods) + [(.key | keyname)] | join(" + ")) as $combo
+  | "\($combo)\t\(if .description != "" then .description else .dispatcher end)"
+' | awk -F'\t' '{ printf "%-28s  %s\n", $1, $2 }' |
+	rofi -dmenu -i -p "atalhos" -no-custom -theme-str 'window { width: 50%; } listview { lines: 14; } element-text { font: "monospace 11"; }' >/dev/null

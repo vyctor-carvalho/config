@@ -1,13 +1,37 @@
 #!/usr/bin/env bash
 # Abre a barra e a dock (autohide); se a barra já estiver aberta, fecha as duas (toggle).
+# Com --start (usado no autostart do Hyprland) nunca fecha: espera o daemon subir,
+# tenta abrir de novo se falhar e registra tudo em ~/.cache/eww/autostart.log.
 EWW="eww -c $HOME/.config/eww/bar"
 
-if ! $EWW ping >/dev/null 2>&1; then
+bar_open() { $EWW active-windows 2>/dev/null | grep -q ': bar$'; }
+
+ensure_daemon() {
+	$EWW ping >/dev/null 2>&1 && return 0
 	$EWW daemon
-	for _ in $(seq 20); do $EWW ping >/dev/null 2>&1 && break; sleep 0.1; done
+	for _ in $(seq 100); do $EWW ping >/dev/null 2>&1 && return 0; sleep 0.1; done
+	return 1
+}
+
+if [ "$1" = "--start" ]; then
+	LOG="$HOME/.cache/eww/autostart.log"
+	mkdir -p "${LOG%/*}"
+	exec >>"$LOG" 2>&1
+	echo "=== $(date '+%F %T') autostart (WAYLAND_DISPLAY=$WAYLAND_DISPLAY)"
+	for try in 1 2 3 4 5; do
+		ensure_daemon || echo "tentativa $try: daemon não respondeu"
+		bar_open || $EWW open-many bar dock_hotspot
+		sleep 1
+		if bar_open; then echo "tentativa $try: barra aberta"; exit 0; fi
+		echo "tentativa $try: barra não abriu, tentando de novo"
+		sleep 2
+	done
+	echo "desisti após 5 tentativas"
+	exit 1
 fi
 
-if $EWW active-windows 2>/dev/null | grep -q ': bar$'; then
+ensure_daemon
+if bar_open; then
 	$EWW close-all
 else
 	$EWW open-many bar dock_hotspot

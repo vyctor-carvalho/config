@@ -81,8 +81,9 @@ let
 in
 {
   imports =
-    [ # Include the results of the hardware scan.
-      ./hardware-configuration.nix
+    [ # Hardware de cada máquina: gerado pelo próprio NixOS na instalação
+      # (fica fora do repo; por isso o rebuild usa --impure).
+      /etc/nixos/hardware-configuration.nix
     ];
 
   # Use the systemd-boot EFI boot loader.
@@ -106,6 +107,16 @@ in
 
   # Set your time zone.
   time.timeZone = "America/Belem";
+
+  # Servidores NTP por IP: funcionam mesmo com o relógio errado no boot.
+  # (Quando a bateria zera, o RTC volta para 2016; aí o DNS-over-TLS falha
+  # porque os certificados "ainda não são válidos" e o NTP por nome não resolve.)
+  networking.timeServers = [
+    "200.160.7.186"    # a.st1.ntp.br
+    "201.49.148.135"   # b.st1.ntp.br
+    "162.159.200.1"    # Cloudflare
+    "162.159.200.123"  # Cloudflare
+  ];
 
   # Configure network proxy if necessary
   # networking.proxy.default = "http://user:password@proxy:port/";
@@ -233,6 +244,8 @@ in
     gcc
     gnumake
     starship
+    playerctl # usado pela barra eww (música)
+    catppuccin-cursors.mochaPink # cursor do Hyprland (hypr/conf/env.lua)
     sddm-sakura
   ];
 
@@ -245,6 +258,10 @@ in
   };
   
   programs.zsh.enable = true;
+  # A config do zsh fica em ~/.config/zsh (dispensa o ~/.zshenv)
+  programs.zsh.shellInit = ''
+    export ZDOTDIR="$HOME/.config/zsh"
+  '';
   
   programs.nix-ld.enable = true;
 
