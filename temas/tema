@@ -28,6 +28,7 @@ declare -A destinos=(
   [cava]=cava/config
   [zsh.zsh]=zsh/tema.zsh
   [hypr.lua]=hypr/tema.lua
+  [hyprlock.conf]=hypr/tema-hyprlock.conf
   [rofi.rasi]=rofi/tema.rasi
   [eww.scss]=eww/bar/_tema.scss
   [btop.theme]=btop/themes/tema.theme

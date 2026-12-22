@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Chamado pelo hypridle (hypr/hypridle.conf). Só age no ambiente "home":
+# no trabalho a tela nunca bloqueia nem desliga sozinha.
+ambiente="$(cat "$HOME/.config/ambiente/atual" 2>/dev/null || echo home)"
+[ "$ambiente" = home ] || exit 0
+
+case "${1-}" in
+bloqueada) pidof hyprlock >/dev/null && hyprctl dispatch dpms off ;; # já na tela de bloqueio
+bloquear) loginctl lock-session ;;
+desligar) hyprctl dispatch dpms off ;;
+esac

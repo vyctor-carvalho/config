@@ -32,6 +32,7 @@ bind(mod("Y"), hl.dsp.exec_cmd(p.browser), "Abrir navegador")
 bind(mod("B"), hl.dsp.exec_cmd(p.ebar .. "/launch_bar"), "Mostrar/ocultar barra")
 bind(mod("N"), hl.dsp.exec_cmd(p.ebar .. "/scripts/pop calendar"), "Calendário")
 bind(mod("A"), hl.dsp.exec_cmd(p.ebar .. "/scripts/pop audio"), "Mixer de áudio")
+bind("CTRL + ALT + S", hl.dsp.exec_cmd("~/.config/hypr/scripts/lockscreen"), "Bloquear a tela (wallpaper do horário)")
 
 -- Wallpaper (imagens em ~/.config/wallpapers)
 local wall = "~/.config/hypr/scripts/wallpaper"

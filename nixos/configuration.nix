@@ -247,6 +247,7 @@ in
     gnumake
     starship
     playerctl # usado pela barra eww (música)
+    hypridle # tela parada: bloqueia e desliga (hypr/hypridle.conf)
     catppuccin-cursors.mochaPink # cursor do Hyprland (hypr/conf/env.lua)
     sddm-sakura
   ];
@@ -259,6 +260,9 @@ in
      xwayland.enable = true;
   };
   
+  # Tela de bloqueio do Hyprland (o módulo também cria a regra PAM da senha)
+  programs.hyprlock.enable = true;
+
   programs.zsh.enable = true;
   # A config do zsh fica em ~/.config/zsh (dispensa o ~/.zshenv)
   programs.zsh.shellInit = ''

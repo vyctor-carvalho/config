@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Diz se esta máquina é a de casa ou a do trabalho, para configs que mudam entre as duas.
+#   ambiente              mostra o atual
+#   ambiente home|work    troca
+#
+# Fica em ~/.config/ambiente/atual (fora do git, cada máquina tem o seu).
+# O zsh exporta como $AMBIENTE e o Hyprland também (veja hypr/conf/env.lua).
+#   home: a tela bloqueia e desliga sozinha depois de um tempo parada
+#   work: a tela nunca desliga sozinha
+set -euo pipefail
+
+arquivo="$(dirname "$(readlink -f "$0")")/atual"
+
+case "${1-}" in
+  "") cat "$arquivo" 2>/dev/null || echo "home (padrão; defina com: ambiente home|work)" ;;
+  home | work)
+    echo "$1" >"$arquivo"
+    # No GNOME o tempo para apagar a tela é uma configuração dele (0 = nunca)
+    if [[ "${XDG_CURRENT_DESKTOP-}" == *GNOME* ]] && command -v gsettings >/dev/null; then
+      [ "$1" = home ] && atraso=600 || atraso=0
+      gsettings set org.gnome.desktop.session idle-delay "$atraso"
+    fi
+    echo "Ambiente: $1" ;;
+  *) echo "Uso: ambiente [home|work]" >&2; exit 1 ;;
+esac

@@ -7,6 +7,13 @@ hl.env("HYPRCURSOR_THEME", "catppuccin-mocha-pink-cursors")
 hl.env("HYPRCURSOR_SIZE", "24")
 hl.env("GTK_IM_MODULE", "simple")
 
+-- home ou work (ver ~/.config/ambiente/ambiente); o mesmo $AMBIENTE do zsh
+local f = io.open(os.getenv("HOME") .. "/.config/ambiente/atual")
+hl.env("AMBIENTE", f and f:read("l") or "home")
+if f then
+	f:close()
+end
+
 -- Permissões (mudanças aqui exigem reiniciar o Hyprland)
 -- See https://wiki.hypr.land/Configuring/Advanced-and-Cool/Permissions/
 hl.config({

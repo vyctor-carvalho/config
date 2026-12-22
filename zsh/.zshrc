@@ -82,6 +82,12 @@ source $ZSH/oh-my-zsh.sh
 
 eval "$(starship init zsh)"
 
+# Máquina de casa ou do trabalho: `ambiente` mostra, `ambiente home|work` troca.
+# Use $AMBIENTE em configs que mudam entre as duas.
+export AMBIENTE="$(cat "$HOME/.config/ambiente/atual" 2>/dev/null || echo home)"
+ambiente() { "$HOME/.config/ambiente/ambiente" "$@" && export AMBIENTE="$(cat "$HOME/.config/ambiente/atual" 2>/dev/null || echo home)" }
+compdef '_values ambiente home work' ambiente
+
 # Troca o tema de todos os programas: `tema` abre a lista, `tema <nome>` troca direto
 tema() { "$HOME/.config/temas/tema" "$@" }
 _tema() { compadd -- "$HOME"/.config/temas/paletas/*.sh(N:t:r) }

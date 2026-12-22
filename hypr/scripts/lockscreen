@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Bloqueia a tela com um wallpaper de ~/.config/wallpapers (CTRL + ALT + S).
+# Como no Ubuntu: de dia sorteia um, de noite usa sempre o mesmo céu estrelado.
+set -euo pipefail
+
+PASTA="$HOME/.config/wallpapers"
+NOITE="dark-starry-sky-stars-4k-9m-3840x2160.jpeg"
+DIA_INICIO=600    # 06:00 (sem zero na frente: o bash leria como octal)
+NOITE_INICIO=1700 # 17:00, a partir daqui usa a imagem da noite
+ATUAL="${XDG_CACHE_HOME:-$HOME/.cache}/lockscreen/atual" # lido pelo hyprlock.conf
+
+hora=$((10#$(date +%H%M)))
+if ((hora >= NOITE_INICIO || hora < DIA_INICIO)) && [ -f "$PASTA/$NOITE" ]; then
+	imagem="$PASTA/$NOITE"
+else
+	mapfile -t imagens < <(find -L "$PASTA" -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' \
+		-o -iname '*.png' -o -iname '*.webp' \) ! -name "$NOITE")
+	((${#imagens[@]})) && imagem="${imagens[RANDOM % ${#imagens[@]}]}" || imagem="$PASTA/$NOITE"
+fi
+mkdir -p "$(dirname "$ATUAL")"
+ln -sfn "$imagem" "$ATUAL"
+
+if [ -n "${HYPRLAND_INSTANCE_SIGNATURE-}" ]; then
+	pidof hyprlock >/dev/null || exec hyprlock
+else
+	# GNOME: usa o wallpaper se a extensão do Ubuntu (wack-lockscreen-clock) estiver instalada
+	ext="$HOME/.local/share/gnome-shell/extensions/wack-lockscreen-clock@rinzler69-wastaken.github.com/schemas"
+	if [ -d "$ext" ]; then
+		gsettings --schemadir "$ext" set org.gnome.shell.extensions.wack-lockscreen-clock lockscreen-wallpaper-path "$imagem"
+		gsettings --schemadir "$ext" set org.gnome.shell.extensions.wack-lockscreen-clock lockscreen-wallpaper-enable true
+	fi
+	loginctl lock-session
+fi
