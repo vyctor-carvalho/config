@@ -1,24 +1,18 @@
-* {
-    bg:       #050505;
-    bg-dark:  #000000;
-    bg-sidebar: #16121D;
-    pink:     #FF79C6;
-    purple:   #BD93F9;
-    fg:       #F5DDF5;
-    comment:  #8B668B;
+@import "tema.rasi"
 
+* {
     background-color: transparent;
-    text-color: @fg;
+    text-color: @texto;
     font: "JetBrainsMono Nerd Font 11";
 }
 
 window {
     width: 620px;
     border: 1px;
-    border-color: @purple;
+    border-color: @secundaria;
     border-radius: 14px;
     padding: 18px;
-    background-color: #050505E6;
+    background-color: @fundo-vidro;
 }
 
 mainbox {
@@ -31,18 +25,18 @@ inputbar {
     padding: 11px 13px;
     spacing: 10px;
     border-radius: 9px;
-    background-color: @bg-sidebar;
+    background-color: @painel;
     children: [ prompt, entry ];
 }
 
 prompt {
-    text-color: @pink;
+    text-color: @primaria;
     background-color: transparent;
 }
 
 entry {
     placeholder: "Buscar aplicações...";
-    placeholder-color: @comment;
+    placeholder-color: @apagado;
     background-color: transparent;
 }
 
@@ -63,19 +57,19 @@ element {
 
 element normal {
     background-color: transparent;
-    text-color: @fg;
+    text-color: @texto;
 }
 
 element alternate {
-    background-color: #0C0A10;
-    text-color: @fg;
+    background-color: @alternado;
+    text-color: @texto;
 }
 
 element selected {
-    background-color: #2A1830;
-    text-color: @pink;
+    background-color: @selecionado;
+    text-color: @primaria;
     border: 1px;
-    border-color: @purple;
+    border-color: @secundaria;
 }
 
 element-icon {
@@ -90,8 +84,8 @@ element-text {
 
 scrollbar {
     width: 4px;
-    handle-color: @purple;
-    background-color: @bg-sidebar;
+    handle-color: @secundaria;
+    background-color: @painel;
 }
 
 mode-switcher {
@@ -102,14 +96,14 @@ mode-switcher {
 button {
     padding: 7px 10px;
     border-radius: 8px;
-    background-color: @bg-sidebar;
-    text-color: @comment;
+    background-color: @painel;
+    text-color: @apagado;
     cursor: pointer;
 }
 
 button selected {
-    background-color: #2A1830;
-    text-color: @pink;
+    background-color: @selecionado;
+    text-color: @primaria;
     border: 1px;
-    border-color: @purple;
+    border-color: @secundaria;
 }

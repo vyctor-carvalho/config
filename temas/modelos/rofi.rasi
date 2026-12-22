@@ -1,0 +1,12 @@
+/* Gerado pelo comando `tema`: edite o modelo em ~/.config/temas/modelos/rofi.rasi */
+* {
+    fundo:        {{fundo}};
+    fundo-vidro:  {{fundo}}E6;
+    painel:       {{cor0}};
+    alternado:    {{superficie}}80;
+    selecionado:  {{selecao}};
+    primaria:     {{primaria}};
+    secundaria:   {{secundaria}};
+    texto:        {{texto}};
+    apagado:      {{apagado}};
+}

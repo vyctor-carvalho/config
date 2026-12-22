@@ -75,7 +75,7 @@ let
   }).overrideAttrs (old: {
     installPhase = old.installPhase + ''
       chmod u+w $out/share/sddm/themes/sddm-astronaut-theme/Backgrounds
-      cp ${./sddm/eris.jpg} $out/share/sddm/themes/sddm-astronaut-theme/Backgrounds/eris.jpg
+      cp ${../wallpapers/eris.jpg} $out/share/sddm/themes/sddm-astronaut-theme/Backgrounds/eris.jpg
     '';
   });
 in

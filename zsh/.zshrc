@@ -82,6 +82,29 @@ source $ZSH/oh-my-zsh.sh
 
 eval "$(starship init zsh)"
 
+# Troca o tema de todos os programas: `tema` abre a lista, `tema <nome>` troca direto
+tema() { "$HOME/.config/temas/tema" "$@" }
+_tema() { compadd -- "$HOME"/.config/temas/paletas/*.sh(N:t:r) }
+compdef _tema tema
+
+# Gera os arquivos de cores se faltarem ou se um pull trouxer modelos/paletas novos
+() {
+  local gerado="$HOME/.config/zsh/tema.zsh"
+  local -a novos=("$HOME"/.config/temas/{modelos,paletas}/*(N))
+  local f
+  for f in $novos; do
+    if [[ ! -e "$gerado" || "$f" -nt "$gerado" ]]; then
+      tema -a
+      return
+    fi
+  done
+}
+
+# Cores do fzf e das sugestões; relidas a cada prompt para seguir a troca de tema
+_carregar_tema() { [[ -r "$HOME/.config/zsh/tema.zsh" ]] && source "$HOME/.config/zsh/tema.zsh" }
+autoload -Uz add-zsh-hook
+add-zsh-hook precmd _carregar_tema
+
 # Configuração do  z
 
 eval "$(zoxide init --cmd cd zsh)"

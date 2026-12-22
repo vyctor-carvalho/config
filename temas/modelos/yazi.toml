@@ -1,0 +1,93 @@
+# Gerado pelo comando `tema`: edite o modelo em ~/.config/temas/modelos/yazi.toml
+#:schema https://yazi-rs.github.io/schemas/theme.json
+
+[mgr]
+
+# tmTheme files can be found here: https://github.com/scottmckendry/cyberdream.nvim/tree/main/extras/textmate 
+# syntect_theme = "../bat/themes/cyberdream.tmTheme"
+
+border_style = { fg = "{{borda}}" }
+cwd = { fg = "{{quaternaria}}" }
+find_keyword = { bold = true, fg = "{{secundaria}}" }
+find_position = { fg = "{{texto}}" }
+marker_copied = { bg = "{{cor3}}", fg = "{{cor3}}" }
+marker_cut = { bg = "{{cor1}}", fg = "{{cor1}}" }
+marker_selected = { bg = "{{borda}}", fg = "{{secundaria}}" }
+count_selected = { bg = "{{secundaria}}", fg = "{{fundo}}" }
+count_copied = { bg = "{{cor3}}", fg = "{{fundo}}" }
+count_cut = { bg = "{{cor1}}", fg = "{{fundo}}" }
+
+[cmp]
+active = { bg = "{{selecao}}", fg = "{{terciaria}}" }
+border = { fg = "{{primaria}}" }
+inactive = { fg = "{{texto}}" }
+
+[tabs]
+active = { bg = "{{primaria}}", fg = "{{fundo}}" }
+inactive = { bg = "{{borda}}", fg = "{{texto}}" }
+
+[filetype]
+rules = [
+    { fg = "{{quaternaria}}", mime = "image/*" },
+    { fg = "{{cor3}}", mime = "video/*" },
+    { fg = "{{cor3}}", mime = "audio/*" },
+    { fg = "{{terciaria}}", mime = "application/zip" },
+    { fg = "{{terciaria}}", mime = "application/gzip" },
+    { fg = "{{terciaria}}", mime = "application/x-tar" },
+    { fg = "{{terciaria}}", mime = "application/x-bzip" },
+    { fg = "{{terciaria}}", mime = "application/x-bzip2" },
+    { fg = "{{terciaria}}", mime = "application/x-7z-compressed" },
+    { fg = "{{terciaria}}", mime = "application/x-rar" },
+    { fg = "{{terciaria}}", mime = "application/xz" },
+    { fg = "{{secundaria}}", mime = "application/doc" },
+    { fg = "{{secundaria}}", mime = "application/pdf" },
+    { fg = "{{secundaria}}", mime = "application/rtf" },
+    { fg = "{{secundaria}}", mime = "application/vnd.*" },
+    { bold = true, fg = "{{primaria}}", mime = "inode/directory" },
+    { fg = "{{texto}}", mime = "*" }
+]
+
+[help]
+desc = { fg = "{{texto}}" }
+footer = { fg = "{{texto}}" }
+hovered = { bg = "{{selecao}}", fg = "{{texto}}" }
+on = { fg = "{{terciaria}}" }
+run = { fg = "{{quaternaria}}" }
+
+[input]
+border = { fg = "{{primaria}}" }
+selected = { bg = "{{selecao}}" }
+title = { fg = "{{texto}}" }
+value = { fg = "{{texto}}" }
+
+[pick]
+active = { fg = "{{terciaria}}" }
+border = { fg = "{{primaria}}" }
+inactive = { fg = "{{texto}}" }
+
+[mode]
+normal_main = { bg = "{{primaria}}", bold = true, fg = "{{fundo}}" }
+select_main = { bg = "{{secundaria}}", bold = true, fg = "{{fundo}}" }
+unset_main = { bg = "{{primaria}}", bold = true, fg = "{{fundo}}" }
+
+[status]
+perm_sep = { fg = "{{quaternaria}}" }
+perm_type = { fg = "{{primaria}}" }
+perm_read = { fg = "{{cor3}}" }
+perm_write = { fg = "{{cor1}}" }
+perm_exec = { fg = "{{secundaria}}" }
+progress_error = { bg = "{{fundo}}", fg = "{{cor1}}" }
+progress_label = { bg = "{{fundo}}", fg = "{{texto}}" }
+progress_normal = { bg = "{{fundo}}", fg = "{{texto}}" }
+
+[tasks]
+border = { fg = "{{primaria}}" }
+hovered = { bg = "{{selecao}}", fg = "{{texto}}" }
+title = { fg = "{{texto}}" }
+
+[which]
+cand = { fg = "{{quaternaria}}" }
+desc = { fg = "{{texto}}" }
+mask = { bg = "{{borda}}" }
+rest = { fg = "{{primaria}}" }
+separator_style = { fg = "{{selecao}}" }

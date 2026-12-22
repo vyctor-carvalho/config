@@ -89,10 +89,18 @@ lazygit/state.yml
 forge/
 paperwm/
 
-# Gerados pelo comando `tema` da branch ubunto-24
+# Gerados pelo comando `tema` (modelos em temas/modelos/)
 ghostty/tema.conf
 tmux/tema.conf
 zsh/tema.zsh
+yazi/theme.toml
+lazygit/config.yml
+cava/config
+hypr/tema.lua
+rofi/tema.rasi
+eww/bar/_tema.scss
+btop/themes/
+temas/atual.sh
 
 # cmus: só o rc (config) vai pro git
 cmus/*

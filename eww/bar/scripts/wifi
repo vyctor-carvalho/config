@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Cores do tema atual (geradas pelo comando `tema`)
+. "$HOME/.config/temas/atual.sh" 2>/dev/null
 
 status=$(nmcli -t -f DEVICE,STATE dev 2>/dev/null | grep '^wlp2s0:' | cut -d: -f2)
 essid=$(nmcli -t -f DEVICE,CONNECTION dev 2>/dev/null | grep '^wlp2s0:' | cut -d: -f2-)
@@ -6,11 +8,11 @@ essid=$(nmcli -t -f DEVICE,CONNECTION dev 2>/dev/null | grep '^wlp2s0:' | cut -d
 if [[ "$status" =~ (conectado|connected) ]]; then
     icon="󰖩"
     text="${essid}"
-    col="#BD93F9"
+    col="${secundaria:-#BD93F9}"
 else
     icon="󰖪"
     text=""
-    col="#8B668B"
+    col="${apagado:-#8B668B}"
 fi
 
 if [[ "$1" == "--COL" ]]; then

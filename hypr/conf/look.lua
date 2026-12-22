@@ -1,4 +1,10 @@
 -- Visual: bordas, sombras, blur, animações e layouts
+
+-- Cores das bordas: geradas pelo comando `tema` em ~/.config/hypr/tema.lua
+local ok, tema = pcall(dofile, os.getenv("HOME") .. "/.config/hypr/tema.lua")
+if not ok then
+	tema = { borda_ativa = { "rgba(33ccffee)", "rgba(00ff99ee)" }, borda_inativa = "rgba(595959aa)" }
+end
 -- Refer to https://wiki.hypr.land/Configuring/Basics/Variables/
 hl.config({
 	general = {
@@ -8,8 +14,8 @@ hl.config({
 		border_size = 2,
 
 		col = {
-			active_border = { colors = { "rgba(33ccffee)", "rgba(00ff99ee)" }, angle = 45 },
-			inactive_border = "rgba(595959aa)",
+			active_border = { colors = tema.borda_ativa, angle = 45 },
+			inactive_border = tema.borda_inativa,
 		},
 
 		-- Set to true to enable resizing windows by clicking and dragging on borders and gaps

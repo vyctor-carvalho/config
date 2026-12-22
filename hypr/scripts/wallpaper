@@ -11,9 +11,9 @@
 #   wallpaper auto [min]    liga/desliga troca aleatória a cada N min (padrão 10)
 #   wallpaper autostart     usado no início do Hyprland (religa o automático)
 #
-# A pasta atual fica salva; o padrão é ~/Imagens/Wallpapers.
+# A pasta atual fica salva; o padrão é ~/.config/wallpapers (versionada no git).
 
-DEFAULT_DIR="$HOME/Imagens/Wallpapers"
+DEFAULT_DIR="$HOME/.config/wallpapers"
 STATE="${XDG_STATE_HOME:-$HOME/.local/state}/wallpaper"
 SELF="$(readlink -f "$0")"
 mkdir -p "$STATE"
@@ -159,7 +159,7 @@ do_pick() {
 				-kb-mode-previous "" -kb-mode-next "" \
 				-theme-str '
 					window   { width: 1000px; }
-					textbox  { horizontal-align: 0.5; text-color: #BD93F9; }
+					textbox  { horizontal-align: 0.5; text-color: @secundaria; }
 					listview { columns: 4; lines: 2; flow: horizontal; spacing: 12px; fixed-columns: true; }
 					element  { orientation: vertical; padding: 8px; spacing: 6px; border-radius: 10px; }
 					element-icon { size: 210px; horizontal-align: 0.5; }

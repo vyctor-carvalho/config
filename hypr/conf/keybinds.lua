@@ -33,7 +33,7 @@ bind(mod("B"), hl.dsp.exec_cmd(p.ebar .. "/launch_bar"), "Mostrar/ocultar barra"
 bind(mod("N"), hl.dsp.exec_cmd(p.ebar .. "/scripts/pop calendar"), "Calendário")
 bind(mod("A"), hl.dsp.exec_cmd(p.ebar .. "/scripts/pop audio"), "Mixer de áudio")
 
--- Wallpaper (imagens em ~/Imagens/Wallpapers)
+-- Wallpaper (imagens em ~/.config/wallpapers)
 local wall = "~/.config/hypr/scripts/wallpaper"
 bind(mod("W"), hl.dsp.exec_cmd(wall .. " pick"), "Escolher wallpaper")
 bind(mod("SHIFT + W"), hl.dsp.exec_cmd(wall .. " next"), "Próximo wallpaper")

@@ -1,30 +1,26 @@
 /* ---------------------------------------------
-   Barra sakura - paleta do nvim (tokyonight "sakura") e do SDDM
+   Barra - cores do tema atual (temas/modelos/eww.scss, comando `tema`)
    --------------------------------------------- */
 
-$pink:    #FF79C6;
-$purple:  #BD93F9;
-$fg:      #F5DDF5;
-$comment: #8B668B;
-$bg:      #16121D;
+@import "tema";
 
-$bar_bg:   rgba(22, 18, 29, 0.62);
-$pop_bg:   rgba(22, 18, 29, 0.78);
-$border:   rgba(189, 147, 249, 0.35);
-$surface:  rgba(189, 147, 249, 0.12);
-$hover:    rgba(255, 121, 198, 0.16);
-$trough:   rgba(245, 221, 245, 0.10);
+$bar_bg:   rgba($fundo, 0.62);
+$pop_bg:   rgba($fundo, 0.78);
+$border:   rgba($secundaria, 0.35);
+$surface:  rgba($secundaria, 0.12);
+$hover:    rgba($primaria, 0.16);
+$trough:   rgba($texto, 0.10);
 
 * {
   all: unset;
   font-family: "JetBrainsMono Nerd Font", "Symbols Nerd Font", sans-serif;
   font-size: 13px;
-  color: $fg;
+  color: $texto;
 }
 
 /* -- Barra (layout waybar-themes V1.8) ------- */
 
-$pill_bg: rgba(22, 18, 29, 0.92);
+$pill_bg: rgba($fundo, 0.92);
 
 .bar_class {
   background-color: transparent;
@@ -51,7 +47,7 @@ $pill_bg: rgba(22, 18, 29, 0.92);
 .right_modules { margin-right: 2px; }
 
 .separ {
-  color: $fg;
+  color: $texto;
   opacity: 0.2;
   margin: 0px 4px;
 }
@@ -77,19 +73,19 @@ $pill_bg: rgba(22, 18, 29, 0.92);
   padding: 0px 5px;
 }
 .win_top {
-  color: $pink;
+  color: $primaria;
   font-size: 8px;
   margin-bottom: -2px;
 }
 .win_bottom {
-  color: $fg;
+  color: $texto;
   font-size: 10px;
 }
 
 /* workspaces: romanos, ativo invertido */
 .works { margin: 0px; }
 .ws {
-  color: $fg;
+  color: $texto;
   font-size: 10px;
   padding: 1px 5px;
   margin: 1px;
@@ -97,8 +93,8 @@ $pill_bg: rgba(22, 18, 29, 0.92);
 }
 .ws-empty { opacity: 0.35; }
 .ws-active, .ws:hover {
-  background-color: $pink;
-  color: $bg;
+  background-color: $primaria;
+  color: $fundo;
   opacity: 1;
 }
 
@@ -106,18 +102,18 @@ $pill_bg: rgba(22, 18, 29, 0.92);
 .stat {
   padding: 0px 6px;
 }
-.stat label { font-size: 12px; color: $fg; }
+.stat label { font-size: 12px; color: $texto; }
 .stat.wide { min-width: 45px; }
-.stat.muted label { color: $comment; }
-.stat.warning label { color: #F1A86C; }
-.stat.critical label { color: #FF5577; }
-.right_modules button:hover .stat { background-color: rgba(42, 30, 52, 0.95); }
+.stat.muted label { color: $apagado; }
+.stat.warning label { color: $aviso; }
+.stat.critical label { color: $critico; }
+.right_modules button:hover .stat { background-color: rgba($selecao, 0.95); }
 
 /* musica */
 .music_pill { padding: 0px 6px; }
-.music_pill label { font-size: 11px; color: $fg; }
-.music_pill.paused label { color: $comment; }
-.music_pill:hover { background-color: rgba(42, 30, 52, 0.95); }
+.music_pill label { font-size: 11px; color: $texto; }
+.music_pill.paused label { color: $apagado; }
+.music_pill:hover { background-color: rgba($selecao, 0.95); }
 
 /* sliders da barra */
 scale trough {
@@ -128,7 +124,7 @@ scale trough {
   margin: 0px 8px 0px 2px;
 }
 scale trough highlight {
-  background-image: linear-gradient(to right, $purple, $pink);
+  background-image: linear-gradient(to right, $secundaria, $primaria);
   border-radius: 10px;
 }
 scale slider { all: unset; }
@@ -140,7 +136,7 @@ tooltip, tooltip.background {
   border-radius: 10px;
 }
 tooltip label {
-  color: $fg;
+  color: $texto;
   font-size: 12px;
   margin: 4px 6px;
 }
@@ -156,7 +152,7 @@ tooltip label {
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
 }
 .popup_sep {
-  background-color: rgba(189, 147, 249, 0.20);
+  background-color: rgba($secundaria, 0.20);
   min-height: 1px;
   margin: 0px 4px;
 }
@@ -167,26 +163,26 @@ tooltip label {
   min-width: 46px;
   min-height: 46px;
 }
-.sys_bat { color: $pink; }
-.sys_mem { color: $purple; }
+.sys_bat { color: $primaria; }
+.sys_mem { color: $secundaria; }
 .sys_icon { font-size: 16px; }
-.sys_icon_bat, .sys_text_bat { color: $pink; }
-.sys_icon_mem, .sys_text_mem { color: $purple; }
+.sys_icon_bat, .sys_text_bat { color: $primaria; }
+.sys_icon_mem, .sys_text_mem { color: $secundaria; }
 .sys_title { font-size: 15px; font-weight: bold; }
-.sys_sub   { font-size: 12px; color: $comment; }
+.sys_sub   { font-size: 12px; color: $apagado; }
 
 /* -udio */
 .audio_icon {
   font-size: 20px;
-  color: $purple;
+  color: $secundaria;
   min-width: 40px;
   min-height: 40px;
   border-radius: 12px;
   background-color: $surface;
 }
-.audio_icon:hover { background-color: $hover; color: $pink; }
+.audio_icon:hover { background-color: $hover; color: $primaria; }
 .audio_title { font-weight: bold; }
-.audio_pct   { color: $comment; font-size: 12px; }
+.audio_pct   { color: $apagado; font-size: 12px; }
 .audio_bar trough, .music_bar trough {
   min-height: 6px;
   margin: 8px 0px 0px 0px;
@@ -196,25 +192,25 @@ tooltip label {
 .cal_win { padding: 10px 12px; }
 calendar {
   padding: 4px;
-  color: $fg;
+  color: $texto;
 }
 calendar.header {
-  color: $pink;
+  color: $primaria;
   font-weight: bold;
 }
 calendar.button {
-  color: $purple;
+  color: $secundaria;
   padding: 0px 6px;
 }
-calendar.button:hover { color: $pink; }
+calendar.button:hover { color: $primaria; }
 calendar:selected {
-  color: $bg;
-  background-color: $pink;
+  color: $fundo;
+  background-color: $primaria;
   border-radius: 8px;
   font-weight: bold;
 }
 calendar.highlight {
-  color: $purple;
+  color: $secundaria;
   font-weight: bold;
 }
 calendar:indeterminate { color: rgba(139, 102, 139, 0.6); }
@@ -227,16 +223,16 @@ calendar:indeterminate { color: rgba(139, 102, 139, 0.6); }
   min-height: 96px;
   border-radius: 12px;
 }
-.music_title  { color: $pink; font-size: 15px; font-weight: bold; }
-.music_artist { color: $comment; font-size: 12px; }
+.music_title  { color: $primaria; font-size: 15px; font-weight: bold; }
+.music_artist { color: $apagado; font-size: 12px; }
 .music_btn {
-  color: $purple;
+  color: $secundaria;
   font-size: 20px;
   padding: 2px 6px;
   border-radius: 10px;
 }
-.music_btn:hover { background-color: $hover; color: $pink; }
-.music_btn_play { color: $pink; font-size: 26px; }
+.music_btn:hover { background-color: $hover; color: $primaria; }
+.music_btn_play { color: $primaria; font-size: 26px; }
 
 /* -- Dock ---------------------------------- */
 
@@ -264,29 +260,29 @@ calendar:indeterminate { color: rgba(139, 102, 139, 0.6); }
   background-color: transparent;
 }
 .dock_item.running .dock_dot {
-  background-color: $purple;
+  background-color: $secundaria;
 }
 .dock_item.focused .dock_dot {
   min-width: 14px;
-  background-color: $pink;
+  background-color: $primaria;
 }
 .dock_launcher {
   padding: 2px 9px 4px 9px;
 }
 .dock_launcher label {
-  color: $pink;
+  color: $primaria;
   font-size: 24px;
 }
 .dock_launcher:hover label {
-  color: $purple;
+  color: $secundaria;
 }
 .dock_sep {
-  background-color: rgba(189, 147, 249, 0.25);
+  background-color: rgba($secundaria, 0.25);
   min-width: 1px;
   margin: 8px 4px 10px 4px;
 }
 .dock_fallback {
-  color: $purple;
+  color: $secundaria;
   font-size: 18px;
   font-weight: bold;
   min-width: 34px;
@@ -298,22 +294,22 @@ calendar:indeterminate { color: rgba(139, 102, 139, 0.6); }
 }
 
 /* -- icones nas pilulas, janela ativa, botoes dos popups -- */
-.stat_icon { color: $pink; font-size: 13px; }
-.stat_val  { color: $fg; font-size: 11px; }
-.stat.muted .stat_icon, .stat.muted .stat_val { color: $comment; }
-.stat.warning .stat_icon, .stat.warning .stat_val { color: #F1A86C; }
-.stat.critical .stat_icon, .stat.critical .stat_val { color: #FF5577; }
+.stat_icon { color: $primaria; font-size: 13px; }
+.stat_val  { color: $texto; font-size: 11px; }
+.stat.muted .stat_icon, .stat.muted .stat_val { color: $apagado; }
+.stat.warning .stat_icon, .stat.warning .stat_val { color: $aviso; }
+.stat.critical .stat_icon, .stat.critical .stat_val { color: $critico; }
 
-.win_desk { color: $pink; font-size: 14px; }
+.win_desk { color: $primaria; font-size: 14px; }
 
 .pop_btn {
   background-color: $surface;
-  color: $fg;
+  color: $texto;
   font-size: 12px;
   padding: 6px 10px;
   border-radius: 10px;
 }
-.pop_btn:hover { background-color: $hover; color: $pink; }
+.pop_btn:hover { background-color: $hover; color: $primaria; }
 
 /* -- workspaces em kanji + ponto da proxima livre -- */
 .works .ws label {
@@ -322,6 +318,6 @@ calendar:indeterminate { color: rgba(139, 102, 139, 0.6); }
   font-weight: bold;
 }
 .works .ws { padding: 0px 6px; min-width: 14px; }
-.works .ws-next label { color: $comment; font-size: 14px; font-family: "JetBrainsMono Nerd Font Propo"; }
-.works .ws-next:hover label { color: $bg; }
-.works .ws-active label, .works .ws:hover label { color: $bg; }
+.works .ws-next label { color: $apagado; font-size: 14px; font-family: "JetBrainsMono Nerd Font Propo"; }
+.works .ws-next:hover label { color: $fundo; }
+.works .ws-active label, .works .ws:hover label { color: $fundo; }
