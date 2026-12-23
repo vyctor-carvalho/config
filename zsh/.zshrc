@@ -2,7 +2,9 @@
 # export PATH=$HOME/bin:$HOME/.local/bin:/usr/local/bin:$PATH
 
 # Path to your Oh My Zsh installation.
-export ZSH="$HOME/.oh-my-zsh"
+# No NixOS o oh-my-zsh e os plugins vêm do sistema (nixos/configuration.nix
+# exporta ZSH e ZSH_CUSTOM); nos outros, ficam em ~/.oh-my-zsh
+export ZSH="${ZSH:-$HOME/.oh-my-zsh}"
 
 # Set name of the theme to load --- if set to "random", it will
 # load a random theme each time Oh My Zsh is loaded, in which case,
@@ -63,7 +65,7 @@ ZSH_THEME="robbyrussell"
 # HIST_STAMPS="mm/dd/yyyy"
 
 # Would you like to use another custom folder than $ZSH/custom?
-ZSH_CUSTOM=/home/vyctor/.config/zsh/.zshrc
+ZSH_CUSTOM="${ZSH_CUSTOM:-$ZSH/custom}"
 
 # Which plugins would you like to load?
 # Standard plugins can be found in $ZSH/plugins/

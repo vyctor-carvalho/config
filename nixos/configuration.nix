@@ -14,6 +14,16 @@ let
     else "home";
   trabalho = ambiente == "work";
 
+  # Plugins de fora do oh-my-zsh usados no zsh/.zshrc, no formato que ele
+  # procura em $ZSH_CUSTOM/plugins/<nome>/<nome>.plugin.zsh
+  omz-custom = pkgs.runCommand "oh-my-zsh-custom" { } ''
+    mkdir -p $out/plugins/zsh-autosuggestions $out/plugins/zsh-syntax-highlighting
+    echo "source ${pkgs.zsh-autosuggestions}/share/zsh-autosuggestions/zsh-autosuggestions.zsh" \
+      > $out/plugins/zsh-autosuggestions/zsh-autosuggestions.plugin.zsh
+    echo "source ${pkgs.zsh-syntax-highlighting}/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" \
+      > $out/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.plugin.zsh
+  '';
+
   # Tela de login no estilo da WACK - Sonoma Lockscreen (modo clássico) do
   # GNOME no Ubuntu: tema em nixos/sddm/wack, wallpapers de ../wallpapers.
   # Wallpaper sorteado; no work, das 17:00 às 06:00 usa a imagem da noite
@@ -230,9 +240,15 @@ in
   programs.hyprlock.enable = true;
 
   programs.zsh.enable = true;
-  # A config do zsh fica em ~/.config/zsh (dispensa o ~/.zshenv)
+  # Vai para o /etc/zshenv, lido por todo zsh antes de qualquer arquivo do usuário.
+  # A config do zsh fica em ~/.config/zsh (dispensa o ~/.zshenv), e o
+  # oh-my-zsh vem do nixpkgs: só leitura, então cache fora dele e sem auto-update.
   programs.zsh.shellInit = ''
     export ZDOTDIR="$HOME/.config/zsh"
+    export ZSH="${pkgs.oh-my-zsh}/share/oh-my-zsh"
+    export ZSH_CUSTOM="${omz-custom}"
+    export ZSH_CACHE_DIR="$HOME/.cache/oh-my-zsh"
+    export DISABLE_AUTO_UPDATE=true
   '';
   
   programs.nix-ld.enable = true;
