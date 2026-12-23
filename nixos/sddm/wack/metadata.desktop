@@ -1,0 +1,8 @@
+[SddmGreeterTheme]
+Name=WACK Sonoma
+Description=Tela de login no estilo da WACK - Sonoma Lockscreen (modo clássico)
+Type=sddm-theme
+Version=1.0
+MainScript=Main.qml
+ConfigFile=theme.conf
+QtVersion=6

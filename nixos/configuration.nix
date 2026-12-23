@@ -5,79 +5,26 @@
 { config, lib, pkgs, ... }:
 
 let
-  # Tema do SDDM baseado no perfil "sakura" do tokyonight (nvim/lua/themes/tokyonight.lua)
-  sddm-sakura = (pkgs.sddm-astronaut.override {
-    embeddedTheme = "astronaut";
-    themeConfig = {
-      Background = "Backgrounds/eris.jpg";
-      CropBackground = "true";
-      DimBackground = "0.25";
-      DimBackgroundColor = "#050505";
+  # Tela de login no estilo da WACK - Sonoma Lockscreen (modo clássico) do
+  # GNOME no Ubuntu: tema em nixos/sddm/wack, wallpapers de ../wallpapers.
+  # Das 17:00 às 06:00 usa a imagem da noite; de dia, uma sorteada
+  # (mesma regra de hypr/scripts/lockscreen).
+  sddm-wack = pkgs.runCommand "sddm-wack-theme" { } ''
+    tema=$out/share/sddm/themes/wack
+    mkdir -p $tema/wallpapers
+    cp ${./sddm/wack}/* $tema/
+    cp ${../wallpapers}/* $tema/wallpapers/
 
-      Font = "JetBrainsMono Nerd Font";
-      FontSize = "12";
-      RoundCorners = "12";
-      HourFormat = "HH:mm";
-      DateFormat = "dddd, d 'de' MMMM";
-      Locale = "pt_BR";
-
-      HeaderTextColor = "#F5DDF5";
-      DateTextColor = "#F5DDF5";
-      TimeTextColor = "#FF79C6";
-
-      FormBackgroundColor = "#16121D";
-      BackgroundColor = "#16121D";
-
-      LoginFieldBackgroundColor = "#211927";
-      PasswordFieldBackgroundColor = "#211927";
-      LoginFieldTextColor = "#F5DDF5";
-      PasswordFieldTextColor = "#F5DDF5";
-      UserIconColor = "#FF79C6";
-      PasswordIconColor = "#FF79C6";
-      PlaceholderTextColor = "#8B668B";
-      WarningColor = "#FF79C6";
-
-      LoginButtonTextColor = "#16121D";
-      LoginButtonBackgroundColor = "#FF79C6";
-      SystemButtonsIconsColor = "#F5DDF5";
-      SessionButtonTextColor = "#F5DDF5";
-      VirtualKeyboardButtonTextColor = "#F5DDF5";
-
-      DropdownTextColor = "#F5DDF5";
-      DropdownSelectedBackgroundColor = "#282330";
-      DropdownBackgroundColor = "#16121D";
-
-      HighlightTextColor = "#16121D";
-      HighlightBackgroundColor = "#BD93F9";
-      HighlightBorderColor = "#BD93F9";
-
-      HoverUserIconColor = "#BD93F9";
-      HoverPasswordIconColor = "#BD93F9";
-      HoverSystemButtonsIconsColor = "#FF79C6";
-      HoverSessionButtonTextColor = "#FF79C6";
-      HoverVirtualKeyboardButtonTextColor = "#FF79C6";
-
-      PartialBlur = "true";
-      HaveFormBackground = "true";
-      # Eris fica à direita da imagem, então o formulário vai à esquerda
-      FormPosition = "left";
-      HideVirtualKeyboard = "true";
-      ForceLastUser = "true";
-      PasswordFocus = "true";
-
-      TranslatePlaceholderUsername = "Usuário";
-      TranslatePlaceholderPassword = "Senha";
-      TranslateLogin = "Entrar";
-      TranslateLoginFailedWarning = "Senha incorreta";
-      TranslateCapslockWarning = "Caps Lock ativado";
-      TranslateSessionSelection = "Sessão";
-    };
-  }).overrideAttrs (old: {
-    installPhase = old.installPhase + ''
-      chmod u+w $out/share/sddm/themes/sddm-astronaut-theme/Backgrounds
-      cp ${../wallpapers/eris.jpg} $out/share/sddm/themes/sddm-astronaut-theme/Backgrounds/eris.jpg
-    '';
-  });
+    noite=dark-starry-sky-stars-4k-9m-3840x2160.jpeg
+    dia=$(cd $tema/wallpapers && ls | grep -v -x "$noite" | paste -sd '|')
+    cat > $tema/theme.conf <<EOF
+    [General]
+    Font=Ubuntu Sans
+    Locale=pt_BR
+    Night=$noite
+    Day=$dia
+    EOF
+  '';
 in
 {
   imports =
@@ -249,7 +196,7 @@ in
     playerctl # usado pela barra eww (música)
     hypridle # tela parada: bloqueia e desliga (hypr/hypridle.conf)
     catppuccin-cursors.mochaPink # cursor do Hyprland (hypr/conf/env.lua)
-    sddm-sakura
+    sddm-wack
   ];
 
   programs.firefox.enable = true;
@@ -278,10 +225,10 @@ in
     # O greeter em Wayland (weston) não mostrava/movia o cursor; usando X11.
     # As sessões GNOME e Hyprland continuam rodando em Wayland normalmente.
     wayland.enable = false;
-    # Tema sakura (astronaut) com seletor de sessão para escolher GNOME ou Hyprland
+    # Tema no estilo da tela de bloqueio do Ubuntu (nixos/sddm/wack), com
+    # seletor de sessão para escolher GNOME ou Hyprland no canto superior direito
     package = pkgs.kdePackages.sddm;
-    theme = "sddm-astronaut-theme";
-    extraPackages = [ sddm-sakura ];
+    theme = "wack";
   };
 
   # Sessão padrão pré-selecionada (dá pra trocar no seletor do SDDM)
@@ -290,6 +237,7 @@ in
   services.desktopManager.gnome.enable = true;
   
   fonts.packages = with pkgs; [
+     ubuntu-sans # fonte da tela de login (nixos/sddm/wack), a mesma do Ubuntu
      nerd-fonts.jetbrains-mono
      noto-fonts
      noto-fonts-color-emoji
