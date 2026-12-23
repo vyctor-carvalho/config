@@ -5,9 +5,18 @@
 { config, lib, pkgs, ... }:
 
 let
+  # Ambiente desta máquina (comando `ambiente home|work`, arquivo fora do git).
+  # Lido no rebuild, que já usa --impure; sem o arquivo, vale home.
+  arquivoAmbiente = "/home/vyctor/.config/ambiente/atual";
+  ambiente =
+    if builtins.pathExists arquivoAmbiente
+    then lib.removeSuffix "\n" (builtins.readFile arquivoAmbiente)
+    else "home";
+  trabalho = ambiente == "work";
+
   # Tela de login no estilo da WACK - Sonoma Lockscreen (modo clássico) do
   # GNOME no Ubuntu: tema em nixos/sddm/wack, wallpapers de ../wallpapers.
-  # Das 17:00 às 06:00 usa a imagem da noite; de dia, uma sorteada
+  # Wallpaper sorteado; no work, das 17:00 às 06:00 usa a imagem da noite
   # (mesma regra de hypr/scripts/lockscreen).
   sddm-wack = pkgs.runCommand "sddm-wack-theme" { } ''
     tema=$out/share/sddm/themes/wack
@@ -21,6 +30,7 @@ let
     [General]
     Font=Ubuntu Sans
     Locale=pt_BR
+    Ambiente=${ambiente}
     Night=$noite
     Day=$dia
     EOF
@@ -107,6 +117,15 @@ in
  
   # X11 habilitado para o greeter do SDDM (mouse funciona corretamente no X11)
   services.xserver.enable = true;
+
+  # Na tela de login (X11): em home o monitor apaga sozinho (padrão do Xorg,
+  # 10 min); no work, nunca
+  services.xserver.serverFlagsSection = lib.optionalString trabalho ''
+    Option "BlankTime" "0"
+    Option "StandbyTime" "0"
+    Option "SuspendTime" "0"
+    Option "OffTime" "0"
+  '';
 
   # Configure keymap in X11 (também vale para a tela de login)
   services.xserver.xkb = {

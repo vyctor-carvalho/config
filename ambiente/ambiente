@@ -5,8 +5,11 @@
 #
 # Fica em ~/.config/ambiente/atual (fora do git, cada máquina tem o seu).
 # O zsh exporta como $AMBIENTE e o Hyprland também (veja hypr/conf/env.lua).
-#   home: a tela bloqueia e desliga sozinha depois de um tempo parada
-#   work: a tela nunca desliga sozinha
+#   home: a tela bloqueia e desliga sozinha depois de um tempo parada;
+#         wallpaper do bloqueio e do login sempre sorteado
+#   work: a tela nunca desliga sozinha; das 17:00 às 06:00 o bloqueio e o
+#         login usam o wallpaper da noite
+# A tela de login (SDDM) lê o ambiente no nixos-rebuild (nixos/configuration.nix).
 set -euo pipefail
 
 arquivo="$(dirname "$(readlink -f "$0")")/atual"
@@ -20,6 +23,9 @@ case "${1-}" in
       [ "$1" = home ] && atraso=600 || atraso=0
       gsettings set org.gnome.desktop.session idle-delay "$atraso"
     fi
-    echo "Ambiente: $1" ;;
+    echo "Ambiente: $1"
+    if [ -e /etc/NIXOS ]; then
+      echo "Para valer também na tela de login: sudo nixos-rebuild switch --flake ~/.config#nixos-btw --impure"
+    fi ;;
   *) echo "Uso: ambiente [home|work]" >&2; exit 1 ;;
 esac

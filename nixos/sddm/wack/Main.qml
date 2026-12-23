@@ -2,9 +2,9 @@
 // do GNOME no Ubuntu: data e hora grandes no alto; uma tecla ou clique sobe o
 // relógio, desfoca o wallpaper e mostra avatar, nome e campo de senha.
 //
-// Wallpaper: das 17:00 às 06:00 a imagem da noite; de dia, uma sorteada
-// (mesma regra de hypr/scripts/lockscreen). A lista vem do theme.conf,
-// gerado no nixos/configuration.nix.
+// Wallpaper: sempre sorteado; no ambiente work, das 17:00 às 06:00 usa a
+// imagem da noite (mesma regra de hypr/scripts/lockscreen). A lista e o
+// ambiente vêm do theme.conf, gerado no nixos/configuration.nix.
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Effects
@@ -36,11 +36,14 @@ Rectangle {
     function escolherWallpaper() {
         var hora = new Date().getHours() * 100 + new Date().getMinutes()
         var noite = cfg("Night", "")
-        if (noite !== "" && (hora >= 1700 || hora < 600))
+        if (cfg("Ambiente", "home") === "work" && noite !== "" && (hora >= 1700 || hora < 600))
             return noite
         var lista = cfg("Day", "").split("|").filter(function (n) { return n !== "" })
         if (lista.length === 0)
             return noite
+        // Em home a imagem da noite também entra no sorteio
+        if (cfg("Ambiente", "home") !== "work" && noite !== "")
+            lista.push(noite)
         return lista[Math.floor(Math.random() * lista.length)]
     }
 

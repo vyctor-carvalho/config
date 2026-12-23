@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Bloqueia a tela com um wallpaper de ~/.config/wallpapers (CTRL + ALT + S).
-# Como no Ubuntu: de dia sorteia um, de noite usa sempre o mesmo céu estrelado.
+# home: sempre sorteia um. work: como no Ubuntu do trabalho, de dia sorteia e
+# das 17:00 às 06:00 usa sempre o mesmo céu estrelado.
 set -euo pipefail
 
 PASTA="$HOME/.config/wallpapers"
@@ -9,12 +10,18 @@ DIA_INICIO=600    # 06:00 (sem zero na frente: o bash leria como octal)
 NOITE_INICIO=1700 # 17:00, a partir daqui usa a imagem da noite
 ATUAL="${XDG_CACHE_HOME:-$HOME/.cache}/lockscreen/atual" # lido pelo hyprlock.conf
 
+AMBIENTE_ARQ="$HOME/.config/ambiente/atual" # veja ambiente/ambiente
+
+ambiente=$(cat "$AMBIENTE_ARQ" 2>/dev/null || echo home)
 hora=$((10#$(date +%H%M)))
-if ((hora >= NOITE_INICIO || hora < DIA_INICIO)) && [ -f "$PASTA/$NOITE" ]; then
+if [ "$ambiente" = work ] && ((hora >= NOITE_INICIO || hora < DIA_INICIO)) && [ -f "$PASTA/$NOITE" ]; then
 	imagem="$PASTA/$NOITE"
 else
+	# No work a imagem da noite fica fora do sorteio; em home entra também
+	fora=()
+	[ "$ambiente" = work ] && fora=(! -name "$NOITE")
 	mapfile -t imagens < <(find -L "$PASTA" -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' \
-		-o -iname '*.png' -o -iname '*.webp' \) ! -name "$NOITE")
+		-o -iname '*.png' -o -iname '*.webp' \) "${fora[@]}")
 	((${#imagens[@]})) && imagem="${imagens[RANDOM % ${#imagens[@]}]}" || imagem="$PASTA/$NOITE"
 fi
 mkdir -p "$(dirname "$ATUAL")"
