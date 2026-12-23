@@ -99,3 +99,7 @@ yazi/theme.toml
 lazygit/config.yml
 cava/config
 zsh/tema.zsh
+
+# Estado das VMs (GNOME Boxes / libvirt): imagens, snapshots e segredos locais
+gnome-boxes/
+libvirt/
