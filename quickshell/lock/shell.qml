@@ -256,7 +256,11 @@ ShellRoot {
                         Image {
                             id: foto
                             anchors.fill: parent
-                            source: "file://" + shell.home + "/.face"
+                            // A mesma foto do login (Configurações → Usuários grava em
+                            // AccountsService); se não houver, tenta ~/.face
+                            source: "file:///var/lib/AccountsService/icons/" + shell.usuario
+                            onStatusChanged: if (status === Image.Error && source.toString().indexOf("/.face") < 0)
+                                source = "file://" + shell.home + "/.face"
                             sourceSize: Qt.size(width, height)
                             fillMode: Image.PreserveAspectCrop
                             visible: false

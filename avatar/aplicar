@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Põe a foto do usuário no login (SDDM) e na tela de bloqueio (quickshell/lock).
+#
+#   ~/.config/avatar/aplicar               usa a foto padrão (hulk-furia.png)
+#   ~/.config/avatar/aplicar foto.png      usa outra imagem (de preferência quadrada)
+#
+# Numa máquina nova, rode depois do primeiro nixos-rebuild (o install.sh já
+# chama). A foto vai para o accounts-daemon, o mesmo de Configurações →
+# Usuários do GNOME, que a copia para /var/lib/AccountsService/icons/$USER:
+# o SDDM lê de lá (ele não consegue ler a home, que é 700) e o bloqueio também.
+# Não precisa de sudo; se o sistema pedir senha, é o polkit confirmando.
+set -euo pipefail
+
+dir="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+foto="$(readlink -f "${1:-$dir/hulk-furia.png}")"
+[ -f "$foto" ] || { echo "Imagem não encontrada: $foto" >&2; exit 1; }
+
+# O accounts-daemon recusa ícones acima de 1 MB: reduz para 512x512
+if [ "$(stat -c %s "$foto")" -gt 1000000 ]; then
+	menor="$dir/.$(basename "${foto%.*}")-512.png"
+	magick=(magick)
+	command -v magick >/dev/null || magick=(nix shell nixpkgs#imagemagick -c magick)
+	"${magick[@]}" "$foto" -resize 512x512 -strip "$menor"
+	foto="$menor"
+fi
+
+conta=$(busctl --system call org.freedesktop.Accounts /org/freedesktop/Accounts \
+	org.freedesktop.Accounts FindUserByName s "$USER" | awk '{print $2}' | tr -d '"')
+busctl --system call org.freedesktop.Accounts "$conta" \
+	org.freedesktop.Accounts.User SetIconFile s "$foto"
+
+# Reserva para a tela de bloqueio, caso o accounts-daemon não esteja rodando
+ln -sfn "$foto" "$HOME/.face"
+
+echo "Foto aplicada: ${foto/#$HOME/\~}"

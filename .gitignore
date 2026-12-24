@@ -124,3 +124,6 @@ claude/*
 !claude/hooks/
 !claude/skills/
 claude/skills/synced/
+
+# Cópias reduzidas temporárias do avatar/aplicar
+avatar/.*-512.png

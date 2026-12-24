@@ -40,4 +40,8 @@ fi
 echo ">> Aplicando o sistema ($HOST)"
 sudo nixos-rebuild switch --flake "$DIR#$HOST" --impure
 
+# Foto do usuário no login e no bloqueio (avatar/aplicar; troque a imagem lá)
+echo ">> Aplicando a foto do usuário"
+"$DIR/avatar/aplicar" || echo "   (não deu agora; rode depois: ~/.config/avatar/aplicar)"
+
 echo ">> Pronto. Reinicie para entrar no SDDM sakura."
