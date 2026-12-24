@@ -11,6 +11,9 @@
     "type": "command",
     "command": "bash $HOME/.claude/statusline-command.sh"
   },
+  "enabledPlugins": {
+    "rust-analyzer-lsp@claude-plugins-official": true
+  },
   "modelSettings": {
     "claude-opus-5-5": {
       "autoCompactWindow": "auto"
@@ -27,7 +30,5 @@
   },
   "theme": "dark",
   "editorMode": "vim",
-  "enabledPlugins": {
-    "rust-analyzer-lsp@claude-plugins-official": true
-  }
+  "agentPushNotifEnabled": true
 }
