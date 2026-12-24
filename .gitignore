@@ -102,6 +102,7 @@ eww/bar/_tema.scss
 btop/themes/
 temas/atual.sh
 hypr/tema-hyprlock.conf
+quickshell/shell/Tema.qml
 
 # Ambiente da máquina (home ou work): cada uma tem o seu
 ambiente/atual

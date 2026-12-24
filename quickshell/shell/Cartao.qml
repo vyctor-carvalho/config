@@ -1,0 +1,190 @@
+// Uma notificação: ícone, app, título, texto e botões de ação.
+// Usado nos avisos do canto (popup) e na central.
+import QtQuick
+import Quickshell
+import Quickshell.Services.Notifications
+
+Rectangle {
+    id: cartao
+
+    required property var notificacao
+    property bool popup: false
+    property string hora: "" // quando chegou
+    signal fechou() // popup: some da tela, mas fica na central
+
+    readonly property bool critica: notificacao && notificacao.urgency === NotificationUrgency.Critical
+    readonly property string iconeApp: {
+        if (!notificacao) return ""
+        if (notificacao.image !== "") return notificacao.image
+        var ic = notificacao.appIcon
+        if (ic === "") return ""
+        if (ic.startsWith("/") || ic.startsWith("file://")) return ic
+        return Quickshell.iconPath(ic, true)
+    }
+
+    width: parent ? parent.width : 360
+    implicitHeight: conteudo.implicitHeight + 28
+    radius: 16
+    color: Tema.alfa(Tema.fundo, popup ? 0.92 : 0.75)
+    border.width: 1
+    border.color: critica ? Tema.critico : Tema.alfa(Tema.primaria, hover.hovered ? 0.7 : 0.3)
+    Behavior on border.color { ColorAnimation { duration: 150 } }
+
+    HoverHandler { id: hover }
+
+    // Clique no cartão: ação padrão do app (se houver) ou fecha o popup
+    TapHandler {
+        onTapped: {
+            var acoes = cartao.notificacao.actions
+            for (var i = 0; i < acoes.length; i++) {
+                if (acoes[i].identifier === "default") {
+                    acoes[i].invoke()
+                    return
+                }
+            }
+            if (cartao.popup) cartao.fechou()
+        }
+    }
+
+    Row {
+        id: conteudo
+        x: 14
+        y: 14
+        width: parent.width - 28
+        spacing: 12
+
+        // Ícone (imagem do app ou sino)
+        Rectangle {
+            width: 40
+            height: 40
+            radius: 12
+            color: Tema.alfa(Tema.primaria, 0.15)
+            Image {
+                id: icone
+                anchors.fill: parent
+                anchors.margins: 4
+                source: cartao.iconeApp
+                sourceSize: Qt.size(64, 64)
+                fillMode: Image.PreserveAspectFit
+                visible: status === Image.Ready
+            }
+            Text {
+                anchors.centerIn: parent
+                visible: icone.status !== Image.Ready
+                text: String.fromCodePoint(0xF009A)
+                color: Tema.primaria
+                font.family: Tema.icones
+                font.pixelSize: 20
+            }
+        }
+
+        Column {
+            width: parent.width - 52
+            spacing: 3
+
+            Item {
+                width: parent.width
+                height: app.height
+                Text {
+                    id: app
+                    width: parent.width - 60
+                    elide: Text.ElideRight
+                    text: cartao.notificacao ? cartao.notificacao.appName : ""
+                    color: cartao.critica ? Tema.critico : Tema.apagado
+                    font.family: Tema.fonte
+                    font.pixelSize: 12
+                    font.weight: Font.DemiBold
+                }
+                Text {
+                    id: quando
+                    anchors.right: fechar.left
+                    anchors.rightMargin: 8
+                    text: cartao.hora
+                    color: Tema.apagado
+                    font.family: Tema.fonte
+                    font.pixelSize: 11
+                }
+                // X: no popup só esconde; na central apaga de vez
+                Text {
+                    id: fechar
+                    anchors.right: parent.right
+                    text: String.fromCodePoint(0xF0156)
+                    color: areaX.containsMouse ? Tema.primaria : Tema.apagado
+                    font.family: Tema.icones
+                    font.pixelSize: 14
+                    MouseArea {
+                        id: areaX
+                        anchors.fill: parent
+                        anchors.margins: -6
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: cartao.popup ? cartao.fechou() : cartao.notificacao.dismiss()
+                    }
+                }
+            }
+
+            Text {
+                width: parent.width
+                wrapMode: Text.Wrap
+                maximumLineCount: 2
+                elide: Text.ElideRight
+                text: cartao.notificacao ? cartao.notificacao.summary : ""
+                color: Tema.texto
+                font.family: Tema.fonte
+                font.pixelSize: 14
+                font.weight: Font.Bold
+            }
+            Text {
+                width: parent.width
+                visible: text !== ""
+                wrapMode: Text.Wrap
+                maximumLineCount: cartao.popup ? 3 : 6
+                elide: Text.ElideRight
+                textFormat: Text.StyledText
+                text: cartao.notificacao ? cartao.notificacao.body : ""
+                color: Tema.alfa(Tema.texto, 0.8)
+                linkColor: Tema.primaria
+                font.family: Tema.fonte
+                font.pixelSize: 13
+                onLinkActivated: function (link) { Qt.openUrlExternally(link) }
+            }
+
+            // Botões de ação (menos o "default", que é o clique no cartão)
+            Flow {
+                width: parent.width
+                spacing: 6
+                topPadding: visible ? 6 : 0
+                visible: repetidor.count > 0
+                Repeater {
+                    id: repetidor
+                    model: cartao.notificacao
+                        ? cartao.notificacao.actions.filter(function (a) { return a.identifier !== "default" })
+                        : []
+                    Rectangle {
+                        required property var modelData
+                        height: 28
+                        width: rotulo.implicitWidth + 24
+                        radius: 14
+                        color: areaAcao.containsMouse ? Tema.alfa(Tema.primaria, 0.35) : Tema.alfa(Tema.primaria, 0.15)
+                        Text {
+                            id: rotulo
+                            anchors.centerIn: parent
+                            text: parent.modelData.text
+                            color: Tema.texto
+                            font.family: Tema.fonte
+                            font.pixelSize: 12
+                            font.weight: Font.DemiBold
+                        }
+                        MouseArea {
+                            id: areaAcao
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: parent.modelData.invoke()
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

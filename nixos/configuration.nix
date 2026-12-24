@@ -208,7 +208,7 @@ in
     eww
     awww
     rofi
-    dunst
+    # Notificações: quickshell/shell/Notificacoes.qml (o dunst disputaria o D-Bus com ele)
     fd
     fzf
     zoxide
@@ -224,6 +224,9 @@ in
     starship
     playerctl # usado pela barra eww (música)
     hypridle # tela parada: bloqueia e desliga (hypr/hypridle.conf)
+    quickshell # bloqueio (quickshell/lock), OSD, energia e notificações (quickshell/shell)
+    libnotify # notify-send, usado pelo hypr/scripts/wallpaper
+    python3 # quickshell/shell/scripts/gcal (Google Agenda e Tarefas no calendário)
     catppuccin-cursors.mochaPink # cursor do Hyprland (hypr/conf/env.lua)
     sddm-wack
   ];

@@ -32,6 +32,7 @@ declare -A destinos=(
   [rofi.rasi]=rofi/tema.rasi
   [eww.scss]=eww/bar/_tema.scss
   [btop.theme]=btop/themes/tema.theme
+  [quickshell.qml]=quickshell/shell/Tema.qml
   [cores.sh]=temas/atual.sh
 )
 

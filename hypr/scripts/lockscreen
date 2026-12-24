@@ -28,7 +28,12 @@ mkdir -p "$(dirname "$ATUAL")"
 ln -sfn "$imagem" "$ATUAL"
 
 if [ -n "${HYPRLAND_INSTANCE_SIGNATURE-}" ]; then
-	pidof hyprlock >/dev/null || exec hyprlock
+	# Tela igual à do login (quickshell/lock/shell.qml); hyprlock fica de reserva
+	if command -v quickshell >/dev/null; then
+		pgrep -f "quickshell -c lock" >/dev/null || exec quickshell -c lock
+	else
+		pidof hyprlock >/dev/null || exec hyprlock
+	fi
 else
 	# GNOME: usa o wallpaper se a extensão do Ubuntu (wack-lockscreen-clock) estiver instalada
 	ext="$HOME/.local/share/gnome-shell/extensions/wack-lockscreen-clock@rinzler69-wastaken.github.com/schemas"

@@ -5,4 +5,5 @@ return {
 	menu = "rofi -show drun",
 	browser = "firefox",
 	ebar = "~/.config/eww/bar", -- barra eww (tema sakura)
+	qs = "quickshell -c shell", -- quickshell/shell: OSD, energia e notificações
 }

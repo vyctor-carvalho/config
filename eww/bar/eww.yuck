@@ -9,6 +9,9 @@
 ;; Variáveis
 (defpoll clock_time :interval "5s" "date +%H:%M")
 (defpoll clock_date :interval "1m" "date '+%a, %d/%m'")
+;; notificações guardadas na central do quickshell (sino da direita)
+(defpoll notif_count :interval "3s" :initial "0" "quickshell -c shell ipc call notificacoes quantas 2>/dev/null || echo 0")
+(defvar qs "quickshell -c shell ipc call")
 (defpoll volume_percent :interval "2s" :initial "50" "wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{print int($2 * 100)}'")
 (defpoll volume_muted :interval "2s" :initial "false" "wpctl get-volume @DEFAULT_AUDIO_SINK@ | grep -q MUTED && echo true || echo false")
 (defpoll mic_percent :interval "3s" :initial "50" "wpctl get-volume @DEFAULT_AUDIO_SOURCE@ | awk '{print int($2 * 100)}'")
@@ -67,7 +70,7 @@
     (label :class "stat_val" :text val)))
 
 (defwidget clock_module []
-  (button :class "clock" :onclick "${scripts}/pop calendar" :tooltip clock_date
+  (button :class "clock" :onclick "${scripts}/pop close; ${qs} calendario toggle" :tooltip clock_date
     (label :text pill_clock)))
 
 (defwidget windowpill []
@@ -133,7 +136,13 @@
       (stat :icon {battery_status == "Charging" ? "󰂄" : battery >= 90 ? "󰁹" : battery >= 70 ? "󰂀" : battery >= 50 ? "󰁾" : battery >= 30 ? "󰁼" : battery >= 10 ? "󰁺" : "󰂎"}
             :val "${battery}%"
             :cls {battery <= 10 && battery_status != "Charging" ? "critical" : battery <= 20 ? "warning" : ""}
-            :tip "bateria · ${battery_status}"))))
+            :tip "bateria · ${battery_status}"))
+    ;; notificações (clique: central · direito: não perturbe) e menu de energia (quickshell)
+    (button :onclick "${scripts}/pop close; ${qs} notificacoes toggle" :onrightclick "${qs} notificacoes naoPerturbe"
+      (stat :icon {notif_count > 0 ? "󰂚" : "󰂜"} :val {notif_count > 0 ? notif_count : ""}
+            :cls {notif_count > 0 ? "" : "muted"} :tip "notificações (clique: central · direito: não perturbe)"))
+    (button :onclick "${scripts}/pop close; ${qs} energia toggle"
+      (stat :icon "󰐥" :val "" :cls "power" :tip "energia: bloquear, sair, suspender, reiniciar, desligar"))))
 
 (defwidget bar_1 []
   (centerbox :class "bar_class" :orientation "h"

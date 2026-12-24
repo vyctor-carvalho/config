@@ -30,13 +30,16 @@ bind(mod("E"), hl.dsp.exec_cmd(p.fileManager), "Abrir gerenciador de arquivos (y
 bind(mod("R"), hl.dsp.exec_cmd(p.menu), "Abrir menu de apps (rofi)")
 bind(mod("Y"), hl.dsp.exec_cmd(p.browser), "Abrir navegador")
 bind(mod("B"), hl.dsp.exec_cmd(p.ebar .. "/launch_bar"), "Mostrar/ocultar barra")
-bind(mod("N"), hl.dsp.exec_cmd(p.ebar .. "/scripts/pop calendar"), "Calendário")
+bind(mod("N"), hl.dsp.exec_cmd(p.qs .. " ipc call calendario toggle"), "Calendário (Google Agenda e Tarefas)")
 bind(mod("A"), hl.dsp.exec_cmd(p.ebar .. "/scripts/pop audio"), "Mixer de áudio")
 bind("CTRL + ALT + S", hl.dsp.exec_cmd("~/.config/hypr/scripts/lockscreen"), "Bloquear a tela (wallpaper do horário)")
+bind(mod("X"), hl.dsp.exec_cmd(p.qs .. " ipc call energia toggle"), "Menu de energia (bloquear, sair, desligar...)")
+bind(mod("SHIFT + N"), hl.dsp.exec_cmd(p.qs .. " ipc call notificacoes toggle"), "Central de notificações")
 
 -- Wallpaper (imagens em ~/.config/wallpapers)
 local wall = "~/.config/hypr/scripts/wallpaper"
-bind(mod("W"), hl.dsp.exec_cmd(wall .. " pick"), "Escolher wallpaper")
+bind(mod("W"), hl.dsp.exec_cmd(p.qs .. " ipc call wallpapers toggle"), "Escolher wallpaper (prévia na tela)")
+bind(mod("CTRL + ALT + W"), hl.dsp.exec_cmd(wall .. " pick"), "Escolher wallpaper (seletor antigo, rofi)")
 bind(mod("SHIFT + W"), hl.dsp.exec_cmd(wall .. " next"), "Próximo wallpaper")
 bind(mod("CTRL + W"), hl.dsp.exec_cmd(wall .. " prev"), "Wallpaper anterior")
 bind(mod("ALT + W"), hl.dsp.exec_cmd(wall .. " random"), "Wallpaper aleatório")
@@ -100,8 +103,11 @@ bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUD
 bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"), "Diminuir volume", hw)
 bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), "Mutar som", hw)
 bind("XF86AudioMicMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), "Mutar microfone", hw)
-bind("XF86MonBrightnessUp", hl.dsp.exec_cmd(p.ebar .. "/scripts/brightness up 5"), "Aumentar brilho", { locked = true, repeating = true })
-bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(p.ebar .. "/scripts/brightness down 5"), "Diminuir brilho", { locked = true, repeating = true })
+-- Depois de mudar, mostra o aviso de brilho do quickshell (o de volume é automático)
+local brilho = p.ebar .. "/scripts/brightness"
+local osdBrilho = " && " .. p.qs .. " ipc call osd brilho $(" .. brilho .. " get)"
+bind("XF86MonBrightnessUp", hl.dsp.exec_cmd(brilho .. " up 5" .. osdBrilho), "Aumentar brilho", { locked = true, repeating = true })
+bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(brilho .. " down 5" .. osdBrilho), "Diminuir brilho", { locked = true, repeating = true })
 
 -- Requer playerctl
 bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), "Próxima música", { locked = true })

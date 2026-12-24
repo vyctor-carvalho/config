@@ -10,6 +10,11 @@
 #   wallpaper dir [pasta]   troca a pasta atual (sem argumento abre menu)
 #   wallpaper auto [min]    liga/desliga troca aleatória a cada N min (padrão 10)
 #   wallpaper autostart     usado no início do Hyprland (religa o automático)
+#   wallpaper set <arquivo> aplica uma imagem
+#   wallpaper lista         pasta, atual, automático e imagens (para o quickshell)
+#
+# SUPER + W abre o seletor do quickshell (quickshell/shell/Wallpapers.qml);
+# "wallpaper pick" continua sendo o seletor antigo, no rofi.
 #
 # A pasta atual fica salva; o padrão é ~/.config/wallpapers (versionada no git).
 
@@ -187,6 +192,16 @@ next | prev)
 	set_wall "${walls[$i]}"
 	;;
 random) do_random ;;
+set) # usado pelo seletor do quickshell (quickshell/shell/Wallpapers.qml)
+	[ -f "$2" ] || { notify "Arquivo não existe: $2"; exit 1; }
+	set_wall "$2"
+	;;
+lista) # pasta, atual, minutos do automático (0 = desligado) e as imagens
+	echo "$WALL_DIR"
+	echo "$current"
+	auto_running && cat "$STATE/auto" || echo 0
+	printf '%s\n' "${walls[@]}"
+	;;
 dir) if [ -n "$2" ]; then set_dir "$2"; else choose_dir; fi ;;
 auto) do_auto "$2" ;;
 autostart)

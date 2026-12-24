@@ -126,5 +126,8 @@ hl.config({
 	misc = {
 		force_default_wallpaper = -1, -- Set to 0 or 1 to disable the anime mascot wallpapers
 		disable_hyprland_logo = false,
+		-- Se a tela de bloqueio cair, dá pra abrir outra (de um TTY:
+		-- hyprctl --instance 0 dispatch exec "quickshell -c lock")
+		allow_session_lock_restore = true,
 	},
 })

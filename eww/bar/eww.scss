@@ -108,6 +108,10 @@ $pill_bg: rgba($fundo, 0.92);
 .stat.warning label { color: $aviso; }
 .stat.critical label { color: $critico; }
 .right_modules button:hover .stat { background-color: rgba($selecao, 0.95); }
+/* botao de energia (abre o menu do quickshell): so o icone */
+.stat.power { padding: 0px 4px 0px 8px; }
+.stat.power .stat_icon { color: $primaria; font-size: 14px; }
+.right_modules button:hover .stat.power .stat_icon { color: $critico; }
 
 /* musica */
 .music_pill { padding: 0px 6px; }
