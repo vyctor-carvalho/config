@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Botões de janela do GNOME (_ □ X)
+Comment=O Hyprland deixa só o X; ao entrar no GNOME, volta o padrão
+Exec=gsettings set org.gnome.desktop.wm.preferences button-layout 'appmenu:minimize,maximize,close'
+OnlyShowIn=GNOME;
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

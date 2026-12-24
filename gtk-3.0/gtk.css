@@ -1,0 +1,24 @@
+/* --- sakura: botão X da barra de título (minimizar/maximizar somem no Hyprland) --- */
+windowcontrols > button.close,
+headerbar button.titlebutton.close,
+.titlebar button.titlebutton.close {
+  background: none;
+  box-shadow: none;
+  border: none;
+  color: #FF79C6;
+  min-width: 22px;
+  min-height: 22px;
+  padding: 0;
+  border-radius: 999px;
+}
+windowcontrols > button.close:hover,
+headerbar button.titlebutton.close:hover,
+.titlebar button.titlebutton.close:hover {
+  background-color: rgba(255, 121, 198, 0.18);
+  color: #FFB3DE;
+}
+windowcontrols > button.close > image {
+  background: none;
+  box-shadow: none;
+  color: inherit;
+}

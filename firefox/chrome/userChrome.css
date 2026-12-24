@@ -1,0 +1,23 @@
+/* Sakura: botão X das abas discreto em rosa.
+   Minimizar/maximizar somem no Hyprland pelo button-layout do GTK. */
+.titlebar-buttonbox .titlebar-close {
+  appearance: none !important;
+  background: none !important;
+  padding: 0 10px !important;
+}
+.titlebar-buttonbox .titlebar-close > .toolbarbutton-icon {
+  appearance: none !important;
+  width: 26px !important;
+  height: 26px !important;
+  padding: 7px !important;
+  border-radius: 999px !important;
+  background: none !important;
+  -moz-context-properties: fill !important;
+  fill: #FF79C6 !important;
+  stroke: #FF79C6 !important;
+}
+.titlebar-buttonbox .titlebar-close:hover > .toolbarbutton-icon {
+  background-color: rgba(255, 121, 198, 0.18) !important;
+  fill: #FFB3DE !important;
+  stroke: #FFB3DE !important;
+}

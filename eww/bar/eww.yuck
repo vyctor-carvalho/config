@@ -12,6 +12,7 @@
 (defpoll volume_percent :interval "2s" :initial "50" "wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{print int($2 * 100)}'")
 (defpoll volume_muted :interval "2s" :initial "false" "wpctl get-volume @DEFAULT_AUDIO_SINK@ | grep -q MUTED && echo true || echo false")
 (defpoll mic_percent :interval "3s" :initial "50" "wpctl get-volume @DEFAULT_AUDIO_SOURCE@ | awk '{print int($2 * 100)}'")
+(defpoll tray_count :interval "3s" :initial "0" "busctl --user get-property org.kde.StatusNotifierWatcher /StatusNotifierWatcher org.kde.StatusNotifierWatcher RegisteredStatusNotifierItems 2>/dev/null | awk '{print $2+0}'")
 (defpoll brightness_percent :interval "3s" :initial "50" "$HOME/.config/eww/bar/scripts/brightness get")
 (defpoll battery :interval "15s" :initial "100" "$HOME/.config/eww/bar/scripts/battery --bat")
 (defpoll battery_status :interval "1m" :initial "Full" "$HOME/.config/eww/bar/scripts/battery --bat-st")
@@ -83,8 +84,10 @@
   (box :space-evenly false :halign "start" :valign "center" :class "pill left_pill"
     (clock_module)
     (sep)
-    (systray :class "tray" :icon-size 11 :spacing 5 :prepend-new true)
-    (sep)
+    ;; bandeja + separador só aparecem quando algum app tem ícone na bandeja
+    (box :visible {tray_count > 0} :space-evenly false
+      (systray :class "tray" :icon-size 11 :spacing 5 :prepend-new true)
+      (sep))
     (windowpill)))
 
 (defwidget center []
