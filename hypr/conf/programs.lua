@@ -2,7 +2,7 @@
 return {
 	terminal = "ghostty",
 	fileManager = "ghostty -e yazi",
-	menu = "rofi -show drun",
+	menu = "quickshell -c shell ipc call lancador toggle", -- quickshell/shell/Lancador.qml (antes: rofi -show drun)
 	browser = "firefox",
 	ebar = "~/.config/eww/bar", -- barra eww (tema sakura)
 	qs = "quickshell -c shell", -- quickshell/shell: OSD, energia e notificações

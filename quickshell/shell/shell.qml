@@ -4,6 +4,7 @@
 //   Notificacoes.qml avisos e central de notificações (SUPER + SHIFT + N ou sino na barra)
 //   Calendario.qml   mês + Google Agenda e Tarefas (SUPER + N ou relógio na barra)
 //   Wallpapers.qml   seletor de wallpaper com prévia na tela (SUPER + W)
+//   Lancador.qml     lançador no lugar do rofi: apps, janelas, comandos, arquivos, atalhos (SUPER + R / SUPER + F1)
 // Cores em Tema.qml, gerado pelo comando `tema` (modelo em temas/modelos/quickshell.qml).
 // Salvar qualquer arquivo daqui recarrega na hora.
 import Quickshell
@@ -14,4 +15,5 @@ ShellRoot {
     Notificacoes {}
     Calendario {}
     Wallpapers {}
+    Lancador {}
 }

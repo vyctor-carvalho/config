@@ -69,7 +69,7 @@ render() {
 	active_cls=$(hyprctl activewindow -j 2>/dev/null | jq -r '.class // empty')
 
 	out="(box :class \"dock\" :space-evenly false :spacing 4"
-	out="$out (button :class \"dock_item dock_launcher\" :tooltip \"aplicativos\" :onclick \"rofi -show drun &\" (label :text \"\"))"
+	out="$out (button :class \"dock_item dock_launcher\" :tooltip \"aplicativos\" :onclick \"quickshell -c shell ipc call lancador toggle &\" (label :text \"\"))"
 	out="$out (box :class \"dock_sep\")"
 
 	while IFS= read -r line; do

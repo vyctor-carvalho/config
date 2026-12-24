@@ -20,14 +20,14 @@ end
 -- =========================
 -- AJUDA
 -- =========================
-bind(mod("F1"), hl.dsp.exec_cmd("~/.config/hypr/scripts/keybinds"), "Mostrar todos os atalhos")
+bind(mod("F1"), hl.dsp.exec_cmd(p.qs .. " ipc call lancador abrir atalhos"), "Mostrar todos os atalhos")
 
 -- =========================
 -- PROGRAMAS
 -- =========================
 bind(mod("T"), hl.dsp.exec_cmd(p.terminal), "Abrir terminal")
 bind(mod("E"), hl.dsp.exec_cmd(p.fileManager), "Abrir gerenciador de arquivos (yazi)")
-bind(mod("R"), hl.dsp.exec_cmd(p.menu), "Abrir menu de apps (rofi)")
+bind(mod("R"), hl.dsp.exec_cmd(p.menu), "Lançador: apps, janelas, comandos, arquivos")
 bind(mod("Y"), hl.dsp.exec_cmd(p.browser), "Abrir navegador")
 bind(mod("B"), hl.dsp.exec_cmd(p.ebar .. "/launch_bar"), "Mostrar/ocultar barra")
 bind(mod("N"), hl.dsp.exec_cmd(p.qs .. " ipc call calendario toggle"), "Calendário (Google Agenda e Tarefas)")
