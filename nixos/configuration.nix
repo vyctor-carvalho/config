@@ -226,6 +226,7 @@ in
     hypridle # tela parada: bloqueia e desliga (hypr/hypridle.conf)
     quickshell # bloqueio (quickshell/lock), OSD, energia e notificações (quickshell/shell)
     libnotify # notify-send, usado pelo hypr/scripts/wallpaper
+    wl-clipboard # wl-copy/wl-paste: o tmux copia para o clipboard (tmux/tmux.conf)
     python3 # quickshell/shell/scripts/gcal (Google Agenda e Tarefas no calendário)
     catppuccin-cursors.mochaPink # cursor do Hyprland (hypr/conf/env.lua)
     sddm-wack
