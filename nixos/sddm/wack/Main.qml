@@ -19,6 +19,7 @@ Rectangle {
     readonly property real s: Math.max(0.6, height / 1080)
     readonly property string fonte: cfg("Font", "Ubuntu Sans")
     readonly property string icones: "JetBrainsMono Nerd Font"
+    readonly property int duracao: 450 // ms da transição relógio ⇄ senha
 
     // Cortina (relógio) ou prompt (senha)
     property bool prompt: false
@@ -105,19 +106,23 @@ Rectangle {
         fillMode: Image.PreserveAspectCrop
         asynchronous: false
         cache: false
-        visible: false
+        smooth: true
+        mipmap: true
     }
 
+    // Desfoque só no prompt: com o relógio na tela a imagem aparece pura (o
+    // efeito fica escondido quando o blur chega a 0, então nada amolece a foto)
     MultiEffect {
         anchors.fill: parent
         source: fundo
+        visible: blur > 0.001
         autoPaddingEnabled: false
         blurEnabled: true
         blurMax: 64
         blur: root.prompt ? 1.0 : 0.0
         brightness: root.prompt ? -0.15 : 0.0
-        Behavior on blur { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
-        Behavior on brightness { NumberAnimation { duration: 300 } }
+        Behavior on blur { NumberAnimation { duration: root.duracao; easing.type: Easing.OutCubic } }
+        Behavior on brightness { NumberAnimation { duration: root.duracao } }
     }
 
     // ── Relógio (cortina) ────────────────────────────────────────────────
@@ -125,12 +130,11 @@ Rectangle {
         id: relogio
         width: parent.width
         height: data_.height + hora.height
-        y: Math.floor(parent.height * 0.09) - (root.prompt ? height + parent.height * 0.09 + 48 * root.s : 0)
+        // Slide de baixo pra cima: o relógio sobe para fora da tela e some
+        y: Math.floor(parent.height * 0.09) - (root.prompt ? parent.height * 0.5 : 0)
         opacity: root.prompt ? 0 : 1
-        scale: root.prompt ? 0.3 : 1
-        Behavior on y { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
-        Behavior on opacity { NumberAnimation { duration: 250 } }
-        Behavior on scale { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
+        Behavior on y { NumberAnimation { duration: root.duracao; easing.type: Easing.OutCubic } }
+        Behavior on opacity { NumberAnimation { duration: root.duracao * 0.8 } }
 
         Text {
             id: data_
@@ -203,12 +207,13 @@ Rectangle {
     Column {
         id: caixa
         anchors.horizontalCenter: parent.horizontalCenter
-        y: (parent.height - height) / 2 + (root.prompt ? 0 : 30 * root.s)
+        // Entra vindo de baixo, junto com a subida do relógio
+        y: (parent.height - height) / 2 + (root.prompt ? 0 : parent.height * 0.35)
         spacing: 16 * root.s
         opacity: root.prompt ? 1 : 0
         visible: opacity > 0
-        Behavior on y { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
-        Behavior on opacity { NumberAnimation { duration: 300 } }
+        Behavior on y { NumberAnimation { duration: root.duracao; easing.type: Easing.OutCubic } }
+        Behavior on opacity { NumberAnimation { duration: root.duracao } }
 
         // Avatar: foto do usuário ou ícone de pessoa; clique troca de usuário
         Item {
@@ -526,10 +531,8 @@ Rectangle {
     Keys.onPressed: function (evento) {
         if (root.prompt)
             return
+        // A tecla só abre o prompt; não é digitada no campo de senha
         root.mostrarPrompt()
-        // A tecla que abriu o prompt já entra na senha, como no GNOME
-        if (evento.text !== "" && evento.text.charCodeAt(0) >= 32)
-            senha.insert(senha.cursorPosition, evento.text)
         evento.accepted = true
     }
 
