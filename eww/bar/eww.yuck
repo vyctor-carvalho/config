@@ -15,6 +15,7 @@
 (defpoll volume_percent :interval "2s" :initial "50" "wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{print int($2 * 100)}'")
 (defpoll volume_muted :interval "2s" :initial "false" "wpctl get-volume @DEFAULT_AUDIO_SINK@ | grep -q MUTED && echo true || echo false")
 (defpoll mic_percent :interval "3s" :initial "50" "wpctl get-volume @DEFAULT_AUDIO_SOURCE@ | awk '{print int($2 * 100)}'")
+(deflisten cel :initial '{"on":false,"bat":-1,"n":0,"novo":""}' "$HOME/.config/eww/bar/scripts/celular escutar")
 (defpoll tray_count :interval "3s" :initial "0" "busctl --user get-property org.kde.StatusNotifierWatcher /StatusNotifierWatcher org.kde.StatusNotifierWatcher RegisteredStatusNotifierItems 2>/dev/null | awk '{print $2+0}'")
 (defpoll brightness_percent :interval "3s" :initial "50" "$HOME/.config/eww/bar/scripts/brightness get")
 (defpoll battery :interval "15s" :initial "100" "$HOME/.config/eww/bar/scripts/battery --bat")
@@ -83,10 +84,33 @@
       (label :class "win_top" :halign "start" :text {win.top} :limit-width 40 :show_truncated true)
       (label :class "win_bottom" :halign "start" :text {win.bottom == "" ? " " : win.bottom} :limit-width 50 :show_truncated false))))
 
+;; celular (KDE Connect): anel da bateria em volta do ícone, % e notificações do
+;; celular; quando chega uma, ela desliza para fora da pílula por alguns segundos.
+;; Some quando o celular desconecta. Clique: painel do celular · direito: fazer tocar
+(defwidget phone []
+  (eventbox :visible {cel.on} :cursor "pointer"
+            :onclick "${scripts}/pop close; ${qs} celular toggle"
+            :onrightclick "${scripts}/celular tocar &"
+    (box :class "phone ${cel.carregando ? 'charging' : ''} ${cel.bat >= 0 && cel.bat <= 15 && !cel.carregando ? 'low' : ''}"
+         :space-evenly false :spacing 6
+         :tooltip "${cel.nome} · bateria ${cel.bat}%${cel.carregando ? ' (carregando)' : ''}${cel.rede != '' ? ' · ' + cel.rede : ''}  (clique: painel · direito: fazer tocar)"
+      (circular-progress :class "phone_ring" :value {cel.bat < 0 ? 0 : cel.bat}
+                         :thickness 2 :start-at 75 :clockwise true
+        (label :class "phone_icon" :text {cel.carregando ? "󱊥" : "󰄜"}))
+      (label :class "phone_val" :text "${cel.bat}%")
+      (label :class "phone_sig" :visible {cel.sinal >= 0}
+             :text {cel.sinal >= 4 ? "▂▄▆█" : cel.sinal == 3 ? "▂▄▆" : cel.sinal == 2 ? "▂▄" : "▂"})
+      (label :class "phone_badge" :visible {cel.n > 0 && cel.novo == ""} :text "${cel.n}")
+      (revealer :transition "slideright" :duration "350ms" :reveal {cel.novo != ""}
+        (label :class "phone_new" :text "󰍡  ${cel.novo}" :limit-width 34 :show_truncated true)))))
+
 (defwidget left []
   (box :space-evenly false :halign "start" :valign "center" :class "pill left_pill"
     (clock_module)
     (sep)
+    (box :visible {cel.on} :space-evenly false
+      (phone)
+      (sep))
     ;; bandeja + separador só aparecem quando algum app tem ícone na bandeja
     (box :visible {tray_count > 0} :space-evenly false
       (systray :class "tray" :icon-size 11 :spacing 5 :prepend-new true)

@@ -232,6 +232,11 @@ in
     sddm-wack
   ];
 
+  # KDE Connect: notificações do celular (Android) no PC, área de transferência,
+  # arquivos e bateria. Também libera as portas 1714-1764 no firewall.
+  # O daemon sobe sozinho nas duas sessões (autostart XDG; o Hyprland via UWSM).
+  programs.kdeconnect.enable = true;
+
   programs.firefox.enable = true;
   # Ctrl+H / Ctrl+L trocam de aba (esquerda / direita), como no Ghostty e no tmux.
   # O Firefox não deixa mudar atalhos nas configurações: este código roda dentro

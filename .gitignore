@@ -127,3 +127,6 @@ claude/skills/synced/
 
 # Cópias reduzidas temporárias do avatar/aplicar
 avatar/.*-512.png
+
+# KDE Connect: chave privada e pareamentos desta máquina (nunca no git)
+kdeconnect/

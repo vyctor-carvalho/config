@@ -57,6 +57,24 @@ $pill_bg: rgba($fundo, 0.92);
 .clock label { font-size: 12px; }
 .clock:hover { background-color: $hover; }
 
+/* celular (KDE Connect) - ASCII only */
+.phone { padding: 0px 4px; border-radius: 10px; }
+.phone:hover { background-color: $hover; }
+.phone_ring { color: $primaria; background-color: $trough; min-width: 20px; min-height: 20px; }
+.phone.charging .phone_ring { color: $secundaria; }
+.phone.low .phone_ring { color: $critico; }
+.phone_icon { font-size: 11px; color: $texto; padding: 2px; }
+.phone_val { font-size: 11px; font-weight: bold; color: $texto; }
+.phone_sig { font-size: 8px; color: $apagado; }
+.phone_badge {
+  font-size: 9px; font-weight: bold; color: $fundo;
+  background-color: $primaria; border-radius: 8px; padding: 0px 5px;
+}
+.phone_new {
+  font-size: 11px; color: $fundo; background-color: $primaria;
+  border-radius: 8px; padding: 1px 8px; margin-left: 2px;
+}
+
 /* tray */
 .tray { margin: 0px 2px; }
 .tray menu {

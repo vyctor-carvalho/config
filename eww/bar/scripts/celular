@@ -1,0 +1,207 @@
+#!/usr/bin/env python3
+"""Celular pelo KDE Connect (D-Bus), para a pílula da barra e o painel do Quickshell.
+
+  celular estado          JSON com bateria, sinal e notificações (uma vez)
+  celular escutar         uma linha JSON a cada mudança (deflisten da barra);
+                          "novo" traz a notificação que acabou de chegar, por 7 s
+  celular tocar           faz o celular tocar alto (mesmo no silencioso)
+  celular ping            manda um ping para o celular
+  celular clip            manda a área de transferência do PC para o celular
+  celular arquivos        monta os arquivos do celular e abre no yazi
+  celular enviar ARQ...   manda arquivos para o celular
+  celular dispensar ID    apaga uma notificação no celular
+  celular dispensar-por APP CORPO
+                          apaga no celular a que gerou este aviso no PC
+
+Usa o primeiro celular pareado e alcançável. Sem nenhum: {"on": false}.
+"""
+import html
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+
+SERVICO = "org.kde.kdeconnect"
+RAIZ = "/modules/kdeconnect"
+IF = "org.kde.kdeconnect.device"
+
+
+def bus(*args):
+    try:
+        r = subprocess.run(["busctl", "--user", "--json=short", *args],
+                           capture_output=True, text=True, timeout=8)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if r.returncode != 0 or not r.stdout.strip():
+        return None
+    try:
+        return json.loads(r.stdout)["data"]
+    except (ValueError, KeyError):
+        return None
+
+
+def chamar(caminho, interface, metodo, assinatura="", *args):
+    extra = [assinatura, *args] if assinatura else []
+    return bus("call", SERVICO, caminho, interface, metodo, *extra)
+
+
+def props(caminho, interface):
+    d = chamar(caminho, "org.freedesktop.DBus.Properties", "GetAll", "s", interface)
+    if not d:
+        return {}
+    return {k: v.get("data") for k, v in d[0].items()}
+
+
+def dispositivo():
+    d = chamar(RAIZ, "org.kde.kdeconnect.daemon", "devices", "bb", "true", "true")
+    ids = d[0] if d else []
+    return ids[0] if ids else None
+
+
+def limpo(t):
+    """Tira o HTML que alguns apps (Gmail, WhatsApp) mandam no texto."""
+    t = re.sub(r"<br\s*/?>", " ", t or "")
+    return html.unescape(re.sub(r"<[^>]+>", "", t)).strip()
+
+
+def notificacoes(base):
+    d = chamar(base + "/notifications", IF + ".notifications", "activeNotifications")
+    lista = []
+    for nid in (d[0] if d else []):
+        p = props(f"{base}/notifications/{nid}", IF + ".notifications.notification")
+        if not p:
+            continue
+        lista.append({
+            "id": nid,
+            "app": limpo(p.get("appName")),
+            "titulo": limpo(p.get("title")),
+            "texto": limpo(p.get("text") or p.get("ticker")),
+            "dispensavel": bool(p.get("dismissable")),
+        })
+    return lista
+
+
+def estado():
+    did = dispositivo()
+    if not did:
+        return {"on": False}
+    base = f"{RAIZ}/devices/{did}"
+    dev = props(base, IF)
+    bat = props(base + "/battery", IF + ".battery")
+    rede = props(base + "/connectivity_report", IF + ".connectivity_report")
+    return {
+        "on": True,
+        "id": did,
+        "nome": dev.get("name") or "celular",
+        "bat": bat.get("charge", -1),
+        "carregando": bool(bat.get("isCharging")),
+        "rede": rede.get("cellularNetworkType") or "",
+        "sinal": rede.get("cellularNetworkStrength", -1),
+        "notifs": notificacoes(base),
+    }
+
+
+def escutar():
+    vistas = None  # ids já vistos; no começo não anuncia as que já existiam
+    novo, novo_ate = "", 0.0
+    ultimo = None
+    while True:
+        e = estado()
+        agora = time.time()
+        notifs = e.get("notifs", [])
+        ids = {n["id"] for n in notifs}
+        if vistas is not None:
+            chegaram = [n for n in notifs if n["id"] not in vistas]
+            if chegaram:
+                n = chegaram[-1]
+                novo = " · ".join(x for x in (n["app"], n["titulo"]) if x)
+                novo_ate = agora + 7
+        vistas = ids if e.get("on") else None
+        if agora >= novo_ate:
+            novo = ""
+        saida = {
+            "on": e.get("on", False),
+            "nome": e.get("nome", ""),
+            "bat": e.get("bat", -1),
+            "carregando": e.get("carregando", False),
+            "rede": e.get("rede", ""),
+            "sinal": e.get("sinal", -1),
+            "n": len(notifs),
+            "novo": novo,
+        }
+        linha = json.dumps(saida, ensure_ascii=False)
+        if linha != ultimo:
+            print(linha, flush=True)
+            ultimo = linha
+        time.sleep(1 if novo else 3)
+
+
+def acao(nome, args):
+    did = dispositivo()
+    if not did:
+        print("nenhum celular conectado", file=sys.stderr)
+        return 1
+    base = f"{RAIZ}/devices/{did}"
+    if nome == "tocar":
+        chamar(base + "/findmyphone", IF + ".findmyphone", "ring")
+    elif nome == "ping":
+        chamar(base + "/ping", IF + ".ping", "sendPing", "s", "Oi do PC 🌸")
+    elif nome == "clip":
+        chamar(base + "/clipboard", IF + ".clipboard", "sendClipboard")
+    elif nome == "arquivos":
+        chamar(base + "/sftp", IF + ".sftp", "mountAndWait")
+        mp = chamar(base + "/sftp", IF + ".sftp", "mountPoint")
+        pasta = mp[0] if mp else ""
+        if not pasta or not os.path.isdir(pasta):
+            erro = chamar(base + "/sftp", IF + ".sftp", "getMountError")
+            print("não montou: " + (erro[0] if erro else "?"), file=sys.stderr)
+            return 1
+        # a pasta de armazenamento interno, se existir, em vez da raiz
+        for sub in ("storage/emulated/0", "sdcard"):
+            if os.path.isdir(os.path.join(pasta, sub)):
+                pasta = os.path.join(pasta, sub)
+                break
+        subprocess.Popen(["ghostty", "-e", "yazi", pasta], start_new_session=True)
+    elif nome == "enviar":
+        urls = ["file://" + os.path.abspath(a) for a in args if os.path.exists(a)]
+        if not urls:
+            print("nenhum arquivo", file=sys.stderr)
+            return 1
+        chamar(base + "/share", IF + ".share", "shareUrls", "as", str(len(urls)), *urls)
+    elif nome == "dispensar" and args:
+        chamar(f"{base}/notifications/{args[0]}", IF + ".notifications.notification", "dismiss")
+    elif nome == "dispensar-por" and args:
+        # O aviso do KDE Connect no PC tem o app como título e "título: texto"
+        # no corpo; acha a notificação do celular que bate com ele e apaga lá
+        app = limpo(args[0]).casefold()
+        corpo = limpo(args[1] if len(args) > 1 else "").casefold()
+        for n in notificacoes(base):
+            titulo, texto = n["titulo"].casefold(), n["texto"].casefold()
+            if n["app"].casefold() != app or not n["dispensavel"]:
+                continue
+            if not corpo or (titulo and titulo in corpo) or (texto and texto in corpo):
+                chamar(f"{base}/notifications/{n['id']}", IF + ".notifications.notification", "dismiss")
+                break
+    else:
+        print(__doc__, file=sys.stderr)
+        return 1
+    return 0
+
+
+def main():
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "estado"
+    if cmd == "estado":
+        print(json.dumps(estado(), ensure_ascii=False))
+    elif cmd == "escutar":
+        try:
+            escutar()
+        except (KeyboardInterrupt, BrokenPipeError):
+            pass
+    else:
+        sys.exit(acao(cmd, sys.argv[2:]))
+
+
+if __name__ == "__main__":
+    main()
