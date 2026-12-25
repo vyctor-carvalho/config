@@ -1,7 +1,12 @@
 // Notificações no tema: avisos no canto superior direito e uma central que
 // desliza da direita (SUPER + SHIFT + N) com o histórico, "não perturbe" e
 // "limpar tudo". Substitui o dunst no Hyprland.
-//   quickshell -c shell ipc call notificacoes toggle | limpar | naoPerturbe
+// Na central, pelo teclado:
+//   j/k ou ↑↓  anda    g/G  primeira/última    Espaço  recolhe/expande
+//   e  recolhe/expande todas    Enter  abre (ação do app)
+//   x ou Delete  apaga    Shift + X ou Shift + Delete  apaga todas    Esc  fecha
+//   quickshell -c shell ipc call notificacoes toggle | limpar | naoPerturbe | descartar
+// As que vêm do celular (KDE Connect), ao serem apagadas aqui, somem do celular também.
 import QtQuick
 import QtQuick.Controls
 import Quickshell
@@ -20,10 +25,72 @@ Scope {
     property var popups: [] // as que estão aparecendo no canto agora
     property var chegada: ({}) // id da notificação -> "HH:mm" em que chegou
     readonly property var todas: servidor.trackedNotifications.values
+    readonly property var lista: todas.slice().reverse() // mais nova em cima
+    // Começam recolhidas; a seta (ou Espaço) expande e mostra imagem e botões
+    property var expandidas: ({}) // id -> true
+    property int sel: 0 // escolhida pelo teclado na central
+
+    function expandida(n) {
+        return !!expandidas[n.id]
+    }
+    function alternar(n) {
+        var m = Object.assign({}, expandidas)
+        if (m[n.id]) delete m[n.id]
+        else m[n.id] = true
+        expandidas = m
+    }
+    function alternarTodas() {
+        // se alguma está expandida, recolhe todas; senão expande todas
+        var algumaAberta = lista.some(function (n) { return expandidas[n.id] })
+        var m = {}
+        if (!algumaAberta)
+            lista.forEach(function (n) { m[n.id] = true })
+        expandidas = m
+    }
+    function mover(delta) {
+        if (lista.length === 0) return
+        sel = Math.max(0, Math.min(lista.length - 1, sel + delta))
+    }
+    function apagarEscolhida() {
+        var n = lista[sel]
+        if (!n) return
+        n.dismiss()
+        sel = Math.max(0, Math.min(sel, lista.length - 2))
+    }
+    function abrirEscolhida() {
+        var n = lista[sel]
+        if (!n) return
+        for (var i = 0; i < n.actions.length; i++) {
+            if (n.actions[i].identifier === "default") {
+                n.actions[i].invoke()
+                return
+            }
+        }
+    }
 
     function tirarPopup(n) {
         popups = popups.filter(function (p) { return p !== n })
     }
+    // Apaga o aviso mais recente da tela (e da central): atalho SUPER + BackSpace
+    function descartar() {
+        if (popups.length > 0)
+            popups[0].dismiss()
+    }
+    // Avisos que vieram do celular (KDE Connect): apagar aqui apaga lá também.
+    // Só quando você apaga (Dismissed); quando o próprio celular tira a
+    // notificação, o KDE Connect fecha o aviso aqui com outro motivo.
+    readonly property string celular: Quickshell.env("HOME") + "/.config/eww/bar/scripts/celular"
+    function doCelular(n) {
+        return /kde ?connect/i.test(n.appName || "") || /kdeconnect/i.test(n.desktopEntry || "")
+    }
+    function ligarAoCelular(n) {
+        var app = n.summary, corpo = n.body
+        n.closed.connect(function (motivo) {
+            if (motivo === NotificationCloseReason.Dismissed)
+                Quickshell.execDetached([raiz.celular, "dispensar-por", app, corpo])
+        })
+    }
+
     function limpar() {
         todas.slice().forEach(function (n) { n.dismiss() })
         popups = []
@@ -41,6 +108,8 @@ Scope {
 
         onNotification: function (n) {
             n.tracked = true // guarda na central até ser apagada
+            if (raiz.doCelular(n))
+                raiz.ligarAoCelular(n)
             raiz.chegada[n.id] = Qt.formatTime(new Date(), "HH:mm")
             if (raiz.centralAberta)
                 return
@@ -56,9 +125,12 @@ Scope {
         function limpar(): void { raiz.limpar() }
         function naoPerturbe(): void { raiz.naoPerturbe = !raiz.naoPerturbe }
         function quantas(): int { return raiz.todas.length }
+        function descartar(): void { raiz.descartar() }
     }
 
-    onCentralAbertaChanged: if (centralAberta) popups = []
+    onCentralAbertaChanged: if (centralAberta) { popups = []; sel = 0 }
+    onSelChanged: listaView.positionViewAtIndex(sel, ListView.Contain)
+    onListaChanged: if (sel > lista.length - 1) sel = Math.max(0, lista.length - 1)
 
     // ── Avisos no canto ──────────────────────────────────────────────────
     PanelWindow {
@@ -85,7 +157,9 @@ Scope {
                     notificacao: modelData
                     hora: raiz.chegada[modelData.id] || ""
                     popup: true
+                    expandido: raiz.expandida(modelData)
                     onFechou: raiz.tirarPopup(modelData)
+                    onAlternar: raiz.alternar(modelData)
 
                     // Entra deslizando da direita
                     x: 0
@@ -138,7 +212,23 @@ Scope {
             border.width: 1
             border.color: Tema.alfa(Tema.primaria, 0.35)
             focus: raiz.centralAberta
-            Keys.onEscapePressed: raiz.centralAberta = false
+            Keys.onPressed: function (e) {
+                if (!raiz.centralAberta) { e.accepted = true; return } // saindo da tela
+                var shift = e.modifiers & Qt.ShiftModifier
+                var n = raiz.lista[raiz.sel]
+                if (e.key === Qt.Key_Escape) raiz.centralAberta = false
+                else if (e.key === Qt.Key_J || e.key === Qt.Key_Down) raiz.mover(1)
+                else if (e.key === Qt.Key_K || e.key === Qt.Key_Up) raiz.mover(-1)
+                else if (e.key === Qt.Key_G && !shift || e.key === Qt.Key_Home) raiz.sel = 0
+                else if (e.key === Qt.Key_G || e.key === Qt.Key_End) raiz.sel = Math.max(0, raiz.lista.length - 1)
+                else if (e.key === Qt.Key_Space) { if (n) raiz.alternar(n) }
+                else if (e.key === Qt.Key_E) raiz.alternarTodas()
+                else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) raiz.abrirEscolhida()
+                else if ((e.key === Qt.Key_X || e.key === Qt.Key_Delete) && shift) raiz.limpar()
+                else if (e.key === Qt.Key_X || e.key === Qt.Key_Delete) raiz.apagarEscolhida()
+                else return
+                e.accepted = true
+            }
 
             // Cabeçalho
             Item {
@@ -182,23 +272,36 @@ Scope {
 
             // Lista
             ListView {
-                id: lista
+                id: listaView
                 anchors {
                     top: topo.bottom; topMargin: 14
-                    bottom: parent.bottom; bottomMargin: 16
+                    bottom: dicas.top; bottomMargin: 10
                     left: parent.left; leftMargin: 14
                     right: parent.right; rightMargin: 14
                 }
                 clip: true
                 spacing: 8
-                model: raiz.todas.slice().reverse() // mais nova em cima
+                model: raiz.lista
                 delegate: Cartao {
                     required property var modelData
-                    width: lista.width
+                    required property int index
+                    width: listaView.width
                     notificacao: modelData
                     hora: raiz.chegada[modelData.id] || ""
+                    expandido: raiz.expandida(modelData)
+                    selecionado: index === raiz.sel
+                    onAlternar: raiz.alternar(modelData)
                 }
                 ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+            }
+
+            Text {
+                id: dicas
+                anchors { bottom: parent.bottom; bottomMargin: 12; horizontalCenter: parent.horizontalCenter }
+                text: "j/k anda · Espaço expande · e todas · x apaga · ⇧X apaga todas · Enter abre"
+                color: Tema.alfa(Tema.apagado, 0.85)
+                font.family: Tema.fonte
+                font.pixelSize: 10
             }
 
             // Vazia

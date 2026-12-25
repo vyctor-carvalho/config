@@ -42,6 +42,7 @@ bind(mod("A"), hl.dsp.exec_cmd(p.ebar .. "/scripts/pop audio"), "Mixer de áudio
 bind("CTRL + ALT + S", hl.dsp.exec_cmd("~/.config/hypr/scripts/lockscreen"), "Bloquear a tela (wallpaper do horário)")
 bind(mod("X"), hl.dsp.exec_cmd(p.qs .. " ipc call energia toggle"), "Menu de energia (bloquear, sair, desligar...)")
 bind(mod("SHIFT + N"), hl.dsp.exec_cmd(p.qs .. " ipc call notificacoes toggle"), "Central de notificações")
+bind(mod("BackSpace"), hl.dsp.exec_cmd(p.qs .. " ipc call notificacoes descartar"), "Descartar a notificação na tela (do celular: apaga lá também)")
 
 -- Wallpaper (imagens em ~/.config/wallpapers)
 local wall = "~/.config/hypr/scripts/wallpaper"

@@ -1,5 +1,7 @@
-// Uma notificação: ícone, app, título, texto e botões de ação.
+// Uma notificação: ícone, app, título, texto, imagem e botões de ação.
 // Usado nos avisos do canto (popup) e na central.
+// Começa recolhida; a seta (ou Espaço na central) expande e mostra a
+// imagem grande (thumbnail do YouTube, foto do WhatsApp...) e os botões.
 import QtQuick
 import Quickshell
 import Quickshell.Services.Notifications
@@ -10,12 +12,21 @@ Rectangle {
     required property var notificacao
     property bool popup: false
     property string hora: "" // quando chegou
+    property bool expandido: false
+    property bool selecionado: false // escolhida pelo teclado na central
     signal fechou() // popup: some da tela, mas fica na central
+    signal alternar() // pediu para recolher/expandir (a seta)
 
     readonly property bool critica: notificacao && notificacao.urgency === NotificationUrgency.Critical
+    readonly property bool temImagem: notificacao && notificacao.image !== ""
+    readonly property bool mostraImagem: temImagem && expandido
+    // vale a pena a seta: tem imagem, botões ou texto que não cabe recolhido
+    readonly property bool recolhivel: temImagem || repetidor.count > 0
+                                       || (notificacao && notificacao.body.length > 90)
     readonly property string iconeApp: {
         if (!notificacao) return ""
-        if (notificacao.image !== "") return notificacao.image
+        // a imagem vai grande embaixo; o quadradinho fica com o ícone do app
+        if (temImagem && !mostraImagem) return notificacao.image
         var ic = notificacao.appIcon
         if (ic === "") return ""
         if (ic.startsWith("/") || ic.startsWith("file://")) return ic
@@ -25,9 +36,12 @@ Rectangle {
     width: parent ? parent.width : 360
     implicitHeight: conteudo.implicitHeight + 28
     radius: 16
-    color: Tema.alfa(Tema.fundo, popup ? 0.92 : 0.75)
-    border.width: 1
-    border.color: critica ? Tema.critico : Tema.alfa(Tema.primaria, hover.hovered ? 0.7 : 0.3)
+    color: selecionado ? Tema.alfa(Tema.primaria, 0.12) : Tema.alfa(Tema.fundo, popup ? 0.92 : 0.75)
+    border.width: selecionado ? 2 : 1
+    border.color: critica ? Tema.critico
+                : selecionado ? Tema.primaria
+                : Tema.alfa(Tema.primaria, hover.hovered ? 0.7 : 0.3)
+    Behavior on color { ColorAnimation { duration: 120 } }
     Behavior on border.color { ColorAnimation { duration: 150 } }
 
     HoverHandler { id: hover }
@@ -97,12 +111,32 @@ Rectangle {
                 }
                 Text {
                     id: quando
-                    anchors.right: fechar.left
+                    anchors.right: seta.left
                     anchors.rightMargin: 8
                     text: cartao.hora
                     color: Tema.apagado
                     font.family: Tema.fonte
                     font.pixelSize: 11
+                }
+                // Seta: recolhe (▾ para expandir) ou expande (▴ para recolher)
+                Text {
+                    id: seta
+                    anchors.right: fechar.left
+                    anchors.rightMargin: cartao.recolhivel ? 10 : 0
+                    width: cartao.recolhivel ? implicitWidth : 0
+                    visible: cartao.recolhivel
+                    text: String.fromCodePoint(cartao.expandido ? 0xF0143 : 0xF0140)
+                    color: areaSeta.containsMouse ? Tema.primaria : Tema.apagado
+                    font.family: Tema.icones
+                    font.pixelSize: 14
+                    MouseArea {
+                        id: areaSeta
+                        anchors.fill: parent
+                        anchors.margins: -6
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: cartao.alternar()
+                    }
                 }
                 // X: no popup só esconde; na central apaga de vez
                 Text {
@@ -138,10 +172,11 @@ Rectangle {
                 width: parent.width
                 visible: text !== ""
                 wrapMode: Text.Wrap
-                maximumLineCount: cartao.popup ? 3 : 6
+                maximumLineCount: !cartao.expandido ? 2 : cartao.popup ? 4 : 12
                 elide: Text.ElideRight
                 textFormat: Text.StyledText
-                text: cartao.notificacao ? cartao.notificacao.body : ""
+                // o KDE Connect manda quebras de linha do WhatsApp escapadas (&lt;br/&gt;)
+                text: cartao.notificacao ? cartao.notificacao.body.replace(/&lt;br\s*\/?&gt;/g, "<br>") : ""
                 color: Tema.alfa(Tema.texto, 0.8)
                 linkColor: Tema.primaria
                 font.family: Tema.fonte
@@ -149,12 +184,31 @@ Rectangle {
                 onLinkActivated: function (link) { Qt.openUrlExternally(link) }
             }
 
+            // Imagem grande (thumbnail): só expandida
+            Rectangle {
+                width: parent.width
+                height: visible ? Math.min(180, Math.max(60, imagem.implicitHeight * width / Math.max(1, imagem.implicitWidth))) : 0
+                visible: cartao.mostraImagem && imagem.status === Image.Ready
+                radius: 10
+                color: Tema.alfa(Tema.texto, 0.05)
+                clip: true
+                Image {
+                    id: imagem
+                    anchors.fill: parent
+                    source: cartao.mostraImagem ? cartao.notificacao.image : ""
+                    fillMode: Image.PreserveAspectFit
+                    asynchronous: true
+                    smooth: true
+                    mipmap: true
+                }
+            }
+
             // Botões de ação (menos o "default", que é o clique no cartão)
             Flow {
                 width: parent.width
                 spacing: 6
                 topPadding: visible ? 6 : 0
-                visible: repetidor.count > 0
+                visible: repetidor.count > 0 && cartao.expandido
                 Repeater {
                     id: repetidor
                     model: cartao.notificacao
