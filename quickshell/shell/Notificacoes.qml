@@ -124,7 +124,9 @@ Scope {
         color: "transparent"
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.namespace: "qs-central"
-        WlrLayershell.keyboardFocus: raiz.centralAberta ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+        // Fixo enquanto a janela existe: trocar para None com ela ainda na tela
+        // deixava o teclado preso nela (só voltava trocando de workspace)
+        WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
 
         Rectangle {
             id: painel

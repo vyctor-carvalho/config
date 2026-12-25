@@ -78,7 +78,9 @@ Scope {
         color: "transparent"
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.namespace: "qs-wallpapers"
-        WlrLayershell.keyboardFocus: sel.aberto ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+        // Fixo enquanto a janela existe: trocar para None com ela ainda na tela
+        // deixava o teclado preso nela (só voltava trocando de workspace)
+        WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 
         Item {
             id: tela
@@ -289,6 +291,7 @@ Scope {
             }
 
             Keys.onPressed: function (e) {
+                if (!sel.aberto) { e.accepted = true; return } // saindo da tela
                 var alt = e.modifiers & Qt.AltModifier
                 if (e.key === Qt.Key_Escape) sel.fechar()
                 else if (alt && e.key === Qt.Key_R) sel.rodar(["random"])

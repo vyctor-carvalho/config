@@ -144,7 +144,9 @@ Scope {
         color: "transparent"
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.namespace: "qs-calendario"
-        WlrLayershell.keyboardFocus: cal.aberto ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+        // Fixo enquanto a janela existe: trocar para None com ela ainda na tela
+        // deixava o teclado preso nela (só voltava trocando de workspace)
+        WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
 
         Rectangle {
             id: caixa

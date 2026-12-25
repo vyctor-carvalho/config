@@ -68,7 +68,9 @@ Scope {
         color: "transparent"
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.namespace: "qs-energia"
-        WlrLayershell.keyboardFocus: menu.aberto ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+        // Fixo enquanto a janela existe: trocar para None com ela ainda na tela
+        // deixava o teclado preso nela (só voltava trocando de workspace)
+        WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 
         Item {
             id: tela
@@ -209,6 +211,7 @@ Scope {
             }
 
             Keys.onPressed: function (e) {
+                if (!menu.aberto) { e.accepted = true; return } // saindo da tela
                 var n = menu.opcoes.length
                 if (e.key === Qt.Key_Escape) menu.fechar()
                 else if (e.key === Qt.Key_Left || e.key === Qt.Key_H) menu.atual = (menu.atual + n - 1) % n

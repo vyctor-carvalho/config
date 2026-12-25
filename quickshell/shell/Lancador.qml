@@ -323,7 +323,9 @@ Scope {
         color: "transparent"
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.namespace: "qs-lancador"
-        WlrLayershell.keyboardFocus: lanc.aberto ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+        // Fixo enquanto a janela existe: trocar para None com ela ainda na tela
+        // deixava o teclado preso nela (só voltava trocando de workspace)
+        WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
         onVisibleChanged: if (visible) campo.forceActiveFocus()
 
         // Fundo escurecido; clique fora fecha
@@ -389,6 +391,7 @@ Scope {
                     font.pixelSize: 17
 
                     Keys.onPressed: function (e) {
+                        if (!lanc.aberto) { e.accepted = true; return } // saindo da tela
                         var ctrl = e.modifiers & Qt.ControlModifier
                         var alt = e.modifiers & Qt.AltModifier
                         var shift = e.modifiers & Qt.ShiftModifier
