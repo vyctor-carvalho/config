@@ -28,7 +28,14 @@ bind(mod("F1"), hl.dsp.exec_cmd(p.qs .. " ipc call lancador abrir atalhos"), "Mo
 bind(mod("T"), hl.dsp.exec_cmd(p.terminal), "Abrir terminal")
 bind(mod("E"), hl.dsp.exec_cmd(p.fileManager), "Abrir gerenciador de arquivos (yazi)")
 bind(mod("R"), hl.dsp.exec_cmd(p.menu), "Lançador: apps, janelas, comandos, arquivos")
-bind(mod("Y"), hl.dsp.exec_cmd(p.browser), "Abrir navegador")
+-- Navegador e tela cheia trocam de tecla conforme o ambiente (ambiente home|work):
+--   home: SUPER + Y abre o navegador (mais fácil de lembrar), SUPER + F tela cheia
+--   work: SUPER + F abre o navegador, SUPER + Y tela cheia
+local teclaNavegador, teclaTelaCheia = "Y", "F"
+if require("conf.ambiente") == "work" then
+	teclaNavegador, teclaTelaCheia = "F", "Y"
+end
+bind(mod(teclaNavegador), hl.dsp.exec_cmd(p.browser), "Abrir navegador")
 bind(mod("B"), hl.dsp.exec_cmd(p.ebar .. "/launch_bar"), "Mostrar/ocultar barra")
 bind(mod("N"), hl.dsp.exec_cmd(p.qs .. " ipc call calendario toggle"), "Calendário (Google Agenda e Tarefas)")
 bind(mod("A"), hl.dsp.exec_cmd(p.ebar .. "/scripts/pop audio"), "Mixer de áudio")
@@ -55,7 +62,7 @@ bind(
 bind(mod("Q"), hl.dsp.window.close(), "Fechar janela")
 bind(mod("C"), hl.dsp.window.close(), "Fechar janela")
 bind(mod("V"), hl.dsp.window.float({ action = "toggle" }), "Alternar janela flutuante")
-bind(mod("F"), hl.dsp.window.fullscreen(), "Tela cheia")
+bind(mod(teclaTelaCheia), hl.dsp.window.fullscreen(), "Tela cheia")
 bind(mod("P"), hl.dsp.window.pseudo(), "Pseudo-tile")
 bind(mod("J"), hl.dsp.layout("togglesplit"), "Alternar divisão (dwindle)")
 

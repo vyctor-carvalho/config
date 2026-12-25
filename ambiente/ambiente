@@ -9,6 +9,8 @@
 #         wallpaper do bloqueio e do login sempre sorteado
 #   work: a tela nunca desliga sozinha; das 17:00 às 06:00 o bloqueio e o
 #         login usam o wallpaper da noite
+#   atalhos: SUPER + Y abre o navegador em home, SUPER + F em work
+#            (a tela cheia fica na outra tecla; veja hypr/conf/keybinds.lua)
 # A tela de login (SDDM) lê o ambiente no nixos-rebuild (nixos/configuration.nix).
 set -euo pipefail
 
@@ -22,6 +24,10 @@ case "${1-}" in
     if [[ "${XDG_CURRENT_DESKTOP-}" == *GNOME* ]] && command -v gsettings >/dev/null; then
       [ "$1" = home ] && atraso=600 || atraso=0
       gsettings set org.gnome.desktop.session idle-delay "$atraso"
+    fi
+    # O Hyprland lê o ambiente ao carregar a config (atalhos do navegador e da tela cheia)
+    if [ -n "${HYPRLAND_INSTANCE_SIGNATURE-}" ] && command -v hyprctl >/dev/null; then
+      hyprctl reload >/dev/null
     fi
     echo "Ambiente: $1"
     if [ -e /etc/NIXOS ]; then
