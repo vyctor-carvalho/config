@@ -233,6 +233,41 @@ in
   ];
 
   programs.firefox.enable = true;
+  # Ctrl+H / Ctrl+L trocam de aba (esquerda / direita), como no Ghostty e no tmux.
+  # O Firefox não deixa mudar atalhos nas configurações: este código roda dentro
+  # do navegador (mozilla.cfg) e troca os atalhos em cada janela que abre.
+  # Os atalhos antigos continuam em outras teclas:
+  #   histórico → Ctrl+Shift+H   barra de endereço → Alt+D ou F6
+  programs.firefox.autoConfig = ''
+    try {
+      Services.obs.addObserver(function (win) {
+        const doc = win.document;
+        const keyset = doc.getElementById("mainKeyset");
+        if (!keyset || !win.gBrowser) return;
+        // tira os Ctrl+H (histórico) e Ctrl+L (barra de endereço) originais
+        for (const k of doc.querySelectorAll("key")) {
+          const tecla = (k.getAttribute("key") || "").toLowerCase();
+          if ((tecla === "h" || tecla === "l") && k.getAttribute("modifiers") === "accel")
+            k.remove();
+        }
+        for (const [tecla, direcao] of [["h", -1], ["l", 1]]) {
+          const k = doc.createXULElement("key");
+          k.id = "aba-ctrl-" + tecla;
+          k.setAttribute("key", tecla);
+          k.setAttribute("modifiers", "accel");
+          k.setAttribute("reserved", "true"); // vale mesmo se a página captura a tecla
+          k.setAttribute("oncommand", "//");  // sem isso o Firefox ignora a tecla
+          k.addEventListener("command", () =>
+            win.gBrowser.tabContainer.advanceSelectedTab(direcao, true));
+          keyset.appendChild(k);
+        }
+        // recolocar o keyset faz o Firefox reler os atalhos
+        keyset.parentNode.insertBefore(keyset, keyset.nextSibling);
+      }, "browser-delayed-startup-finished");
+    } catch (e) {
+      Components.utils.reportError(e);
+    }
+  '';
   
   programs.hyprland = {
      enable = true;
