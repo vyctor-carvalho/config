@@ -108,8 +108,14 @@ bind(mod("mouse_up"), hl.dsp.focus({ workspace = "e+1" }), "Próximo workspace (
 -- Workspaces especiais
 bind(mod("S"), hl.dsp.workspace.toggle_special("magic"), "Mostrar/ocultar workspace magic")
 bind(mod("SHIFT + S"), hl.dsp.window.move({ workspace = "special:magic" }), "Mover janela para magic")
-bind(mod("D"), hl.dsp.workspace.toggle_special("desktop"), "Mostrar/ocultar workspace desktop")
-bind(mod("SHIFT + D"), hl.dsp.window.move({ workspace = "special:desktop" }), "Mover janela para desktop")
+-- Segundo monitor como extensão (workspace 11, não muda com os do principal)
+local ext = "~/.config/hypr/scripts/extensao"
+bind(mod("SHIFT + E"), hl.dsp.exec_cmd(ext .. " janela"), "Mandar janela para o outro monitor (e trazer de volta)")
+bind(mod("ALT + E"), hl.dsp.exec_cmd(ext .. " tudo"), "Mandar todas as janelas do workspace para o outro monitor (e de volta)")
+-- o foco passa para o outro monitor com CTRL + ALT + H/J/K/L, pelo lado definido no menu Monitores
+bind(mod("SHIFT + M"), hl.dsp.exec_cmd(p.qs .. " ipc call monitores toggle"), "Monitores: principal e lado do outro monitor")
+-- Mostrar a área de trabalho: esconde todas as janelas do workspace e, de novo, traz de volta
+bind(mod("D"), hl.dsp.exec_cmd("~/.config/hypr/scripts/area-de-trabalho"), "Mostrar a área de trabalho (de novo: traz as janelas de volta)")
 
 -- =========================
 -- ÁUDIO, BRILHO E MÍDIA

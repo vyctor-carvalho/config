@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Mostrar a área de trabalho (SUPER + D), como no Windows e no GNOME:
+# a primeira vez esconde todas as janelas dos workspaces que estão na tela
+# (em todos os monitores); a segunda traz todas de volta, com o foco na
+# janela que estava em foco.
+#   area-de-trabalho          alterna
+#   area-de-trabalho contar   quantas estão escondidas (barra)
+#
+# O Hyprland não tem "minimizar": as janelas vão para um workspace especial
+# escondido, um por workspace (special:min-N), sem trocar de tela.
+set -euo pipefail
+
+foco_arq="${XDG_RUNTIME_DIR:-/tmp}/area-de-trabalho-foco"
+# workspaces na tela agora, um por monitor
+na_tela="$(hyprctl monitors -j | jq -r '.[].activeWorkspace.id')"
+
+janelas_em() { hyprctl clients -j | jq -r --arg w "$1" '.[] | select(.workspace.name == $w) | .address'; }
+mover() { hyprctl dispatch "hl.dsp.window.move({ workspace = \"$1\", window = \"address:$2\", follow = false })" >/dev/null; }
+
+escondidas=0
+for ws in $na_tela; do
+  n="$(janelas_em "special:min-$ws" | grep -c . || true)"
+  escondidas=$(( escondidas + n ))
+done
+
+if [ "${1-}" = contar ]; then
+  echo "$escondidas"
+  exit 0
+fi
+
+if [ "$escondidas" -gt 0 ]; then
+  # traz de volta, cada janela para o workspace de onde saiu
+  for ws in $na_tela; do
+    for a in $(janelas_em "special:min-$ws"); do mover "$ws" "$a"; done
+  done
+  if [ -s "$foco_arq" ]; then
+    hyprctl dispatch "hl.dsp.focus({ window = \"address:$(cat "$foco_arq")\" })" >/dev/null || true
+  fi
+  rm -f "$foco_arq"
+else
+  # esconde (o especial aberto, se houver, fica)
+  hyprctl activewindow -j | jq -r '.address // empty' > "$foco_arq"
+  for ws in $na_tela; do
+    for a in $(janelas_em "$ws"); do mover "special:min-$ws" "$a"; done
+  done
+fi

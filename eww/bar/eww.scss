@@ -343,3 +343,11 @@ calendar:indeterminate { color: rgba(139, 102, 139, 0.6); }
 .works .ws-next label { color: $apagado; font-size: 14px; font-family: "JetBrainsMono Nerd Font Propo"; }
 .works .ws-next:hover label { color: $fundo; }
 .works .ws-active label, .works .ws:hover label { color: $fundo; }
+/* especial aberto (SUPER + S) e janelas escondidas (SUPER + D) */
+.works .ws-special { background-color: rgba($primaria, 0.22); margin-left: 6px; border-radius: 8px; }
+.works .ws-special label { color: $primaria; font-family: "JetBrainsMono Nerd Font Propo", sans-serif; font-size: 10px; }
+.works .ws-min { margin-left: 6px; border-radius: 8px; border: 1px solid rgba($primaria, 0.45); }
+.works .ws-min label { color: $texto; font-family: "JetBrainsMono Nerd Font Propo", sans-serif; font-size: 10px; }
+.works .ws-special:hover label, .works .ws-min:hover label { color: $fundo; }
+.works .ws-ext { margin-left: 6px; border-radius: 8px; }
+.works .ws-ext label { font-family: "JetBrainsMono Nerd Font Propo", sans-serif; font-size: 11px; }

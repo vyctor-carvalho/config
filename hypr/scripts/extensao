@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# Segundo monitor como "extensão": ele fica sempre no workspace 11, que não
+# muda quando você troca de workspace no monitor principal.
+#   extensao janela   manda a janela em foco para a extensão; se ela já está lá,
+#                     traz de volta para o workspace atual do principal  (SUPER + SHIFT + E)
+#   extensao tudo     o mesmo com todas as janelas do workspace em foco  (SUPER + ALT + E)
+#   extensao focar    alterna o foco entre o principal e a extensão (botão 󰍺 da barra;
+#                     pelo teclado: CTRL + ALT + H/J/K/L, pelo lado do menu Monitores)
+#   extensao arrumar  põe o workspace 11 no segundo monitor (ao ligar um monitor)
+#
+# Principal e lado: menu Monitores (SUPER + SHIFT + M) ou ~/.config/ambiente/monitor; padrão eDP-1.
+set -euo pipefail
+
+EXT=11
+principal="$(cat "$HOME/.config/ambiente/monitor" 2>/dev/null || true)"
+principal="${principal:-eDP-1}"
+
+monitores() { hyprctl monitors -j; }
+externo() { monitores | jq -r --arg p "$principal" '[.[] | select(.name != $p)][0].name // empty'; }
+ws_do() { monitores | jq -r --arg m "$1" '.[] | select(.name == $m) | .activeWorkspace.id'; }
+d() { hyprctl dispatch "$1" >/dev/null; }
+mover() { d "hl.dsp.window.move({ workspace = $1, window = \"address:$2\", follow = false })"; }
+avisar() { notify-send -a "Monitores" "$1" "${2-}" 2>/dev/null || true; }
+
+ext="$(externo)"
+if [ -z "$ext" ]; then
+  [ "${1-}" = arrumar ] || avisar "Nenhum segundo monitor ligado" "A extensão aparece quando houver outro monitor além do $principal."
+  exit 0
+fi
+
+arrumar() {
+  local foco_mon foco_ws
+  foco_mon="$(monitores | jq -r '.[] | select(.focused) | .name')"
+  foco_ws="$(hyprctl activeworkspace -j | jq -r '.id')"
+  if hyprctl workspaces -j | jq -e ".[] | select(.id == $EXT)" >/dev/null; then
+    d "hl.dsp.workspace.move({ workspace = $EXT, monitor = \"$ext\" })"
+  else
+    # cria o 11 direto no segundo monitor e devolve o foco
+    d "hl.dsp.focus({ monitor = \"$ext\" })"
+    d "hl.dsp.focus({ workspace = $EXT })"
+  fi
+  # algum workspace de 1 a 10 que tenha ido para lá volta para o principal
+  for id in $(hyprctl workspaces -j | jq -r --arg m "$ext" '.[] | select(.monitor == $m and .id >= 1 and .id <= 10) | .id'); do
+    d "hl.dsp.workspace.move({ workspace = $id, monitor = \"$principal\" })"
+  done
+  if [ "$foco_mon" != "$ext" ]; then
+    d "hl.dsp.focus({ monitor = \"$foco_mon\" })"
+    [ "$foco_ws" = "$EXT" ] || d "hl.dsp.focus({ workspace = $foco_ws })"
+  fi
+}
+
+case "${1-}" in
+  arrumar) arrumar ;;
+  janela | tudo)
+    [ "$(ws_do "$ext")" = "$EXT" ] || arrumar
+    atual="$(hyprctl activeworkspace -j | jq -r '.id')"
+    if [ "$atual" = "$EXT" ]; then destino="$(ws_do "$principal")"; else destino="$EXT"; fi
+    if [ "$1" = janela ]; then
+      alvo="$(hyprctl activewindow -j | jq -r '.address // empty')"
+    else
+      alvo="$(hyprctl clients -j | jq -r --argjson w "$atual" '.[] | select(.workspace.id == $w) | .address')"
+    fi
+    [ -n "$alvo" ] || exit 0
+    for a in $alvo; do mover "$destino" "$a"; done ;;
+  focar)
+    foco="$(monitores | jq -r '.[] | select(.focused) | .name')"
+    if [ "$foco" = "$principal" ]; then d "hl.dsp.focus({ monitor = \"$ext\" })"
+    else d "hl.dsp.focus({ monitor = \"$principal\" })"; fi ;;
+  *) sed -n '2,11p' "$0" >&2; exit 1 ;;
+esac

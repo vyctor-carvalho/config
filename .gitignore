@@ -106,6 +106,9 @@ quickshell/shell/Tema.qml
 
 # Ambiente da máquina (home ou work): cada uma tem o seu
 ambiente/atual
+ambiente/monitor
+ambiente/posicao
+ambiente/orientacao
 
 # cmus: só o rc (config) vai pro git
 cmus/*

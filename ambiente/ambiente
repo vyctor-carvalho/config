@@ -2,6 +2,7 @@
 # Diz se esta máquina é a de casa ou a do trabalho, para configs que mudam entre as duas.
 #   ambiente              mostra o atual
 #   ambiente home|work    troca
+#   ambiente monitor [NOME]  mostra/troca o monitor principal (o outro vira a extensão)
 #
 # Fica em ~/.config/ambiente/atual (fora do git, cada máquina tem o seu).
 # O zsh exporta como $AMBIENTE e o Hyprland também (veja hypr/conf/env.lua).
@@ -33,5 +34,16 @@ case "${1-}" in
     if [ -e /etc/NIXOS ]; then
       echo "Para valer também na tela de login: sudo nixos-rebuild switch --flake ~/.config#nixos-btw --impure"
     fi ;;
-  *) echo "Uso: ambiente [home|work]" >&2; exit 1 ;;
+  monitor)
+    # monitor principal (o que troca de workspace); o outro vira a extensão
+    m="$(dirname "$arquivo")/monitor"
+    if [ -z "${2-}" ]; then
+      echo "Monitor principal: $(cat "$m" 2>/dev/null || echo "eDP-1 (padrão)")"
+      command -v hyprctl >/dev/null && echo "Ligados: $(hyprctl monitors -j | jq -r '[.[].name] | join(", ")')"
+    else
+      echo "$2" >"$m"
+      [ -n "${HYPRLAND_INSTANCE_SIGNATURE-}" ] && hyprctl reload >/dev/null && "$HOME/.config/hypr/scripts/extensao" arrumar
+      echo "Monitor principal: $2"
+    fi ;;
+  *) echo "Uso: ambiente [home|work] | ambiente monitor [NOME]" >&2; exit 1 ;;
 esac

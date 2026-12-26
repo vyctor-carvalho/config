@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # Workspaces em kanji (一 二 三 ...): mostra só as usadas (+ a ativa)
 # e um ponto "·" para a próxima livre depois da última usada.
+# Depois delas, quando houver:
+#   󰍺        a extensão (workspace 11 do segundo monitor); clique alterna o foco
+#   ✦ nome   workspace especial aberto agora (SUPER + S magic); clique fecha
+#   󰖯 N      janelas escondidas pelo SUPER + D (todos os monitores); clique traz de volta
 KANJI=(〇 一 二 三 四 五 六 七 八 九 十)
 
 name() { (( $1 <= 10 )) && echo "${KANJI[$1]}" || echo "十${KANJI[$(( $1 - 10 ))]}"; }
@@ -12,7 +16,9 @@ btn() { # id classe texto
 workspaces() {
 	local active ids last res i
 	active=$(hyprctl activeworkspace -j 2>/dev/null | jq -r ".id")
-	ids=$( { hyprctl workspaces -j 2>/dev/null | jq -r '.[] | select(.windows > 0 and .id > 0) | .id'; echo "$active"; } | grep -E '^[0-9]+$' | sort -nu)
+	# o 11 é a extensão do segundo monitor (hypr/scripts/extensao): vira um botão à parte
+	ids=$( { hyprctl workspaces -j 2>/dev/null | jq -r '.[] | select(.windows > 0 and .id > 0 and .id != 11) | .id'; echo "$active"; } | grep -E '^[0-9]+$' | grep -vx 11 | sort -nu)
+	[ -n "$ids" ] || ids=1
 	last=$(tail -n1 <<<"$ids")
 
 	res="(box :class \"works\" :orientation \"h\" :spacing 0 :space-evenly false"
@@ -20,8 +26,24 @@ workspaces() {
 		[ "$i" = "$active" ] && cls="ws ws-active" || cls="ws"
 		res="$res$(btn "$i" "$cls" "$(name "$i")")"
 	done
-	res="$res$(btn $(( last + 1 )) "ws ws-next" "·"))"
-	echo "$res"
+	res="$res$(btn $(( last + 1 )) "ws ws-next" "·")"
+
+	local especial escondidas ext_mon
+	ext_mon=$(hyprctl workspaces -j 2>/dev/null | jq -r '.[] | select(.id == 11) | .monitor')
+	if [ -n "$ext_mon" ]; then
+		[ "$active" = 11 ] && cls="ws ws-ext ws-active" || cls="ws ws-ext"
+		res="$res (button :onclick \"$HOME/.config/hypr/scripts/extensao focar\" :tooltip \"extensão no $ext_mon (clique: foco · SUPER + SHIFT + E manda a janela)\" :class \"$cls\" \"󰍺\")"
+	fi
+	especial=$(hyprctl monitors -j 2>/dev/null | jq -r '.[] | select(.focused) | .specialWorkspace.name // ""' | sed 's/^special://')
+	if [ -n "$especial" ]; then
+		# [[...]]: string do Lua sem aspas, que brigariam com as do eww e do shell
+		res="$res (button :onclick \"hyprctl dispatch 'hl.dsp.workspace.toggle_special([[$especial]])'\" :tooltip \"workspace especial $especial aberto (clique fecha)\" :class \"ws ws-special\" \"✦ $especial\")"
+	fi
+	escondidas=$("$HOME/.config/hypr/scripts/area-de-trabalho" contar 2>/dev/null || echo 0)
+	if [ "${escondidas:-0}" -gt 0 ]; then
+		res="$res (button :onclick \"$HOME/.config/hypr/scripts/area-de-trabalho\" :tooltip \"$escondidas janela(s) escondida(s) pelo SUPER + D (clique traz de volta)\" :class \"ws ws-min\" \"󰖯 $escondidas\")"
+	fi
+	echo "$res)"
 }
 
 workspaces
@@ -32,7 +54,7 @@ SOCKET="$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket2.sock"
 if [ -n "$SOCKET" ] && [ -S "$SOCKET" ]; then
 	nc -U "$SOCKET" 2>/dev/null | while read -r line; do
 		case "$line" in
-			workspace*|focusedmon*|createworkspace*|destroyworkspace*|moveworkspace*|openwindow*|closewindow*|movewindow*)
+			workspace*|focusedmon*|createworkspace*|destroyworkspace*|moveworkspace*|openwindow*|closewindow*|movewindow*|activespecial*)
 				workspaces ;;
 		esac
 	done
