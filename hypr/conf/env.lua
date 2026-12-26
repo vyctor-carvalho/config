@@ -26,3 +26,4 @@ hl.config({
 -- A tela de bloqueio captura a tela ao abrir; sem isso o Hyprland pergunta
 -- "permitir captura?" antes dela aparecer (no NixOS o binário fica em /nix/store)
 hl.permission(".*/bin/(hyprlock|quickshell|\\.quickshell-wrapped)", "screencopy", "allow")
+hl.permission(".*/bin/grim", "screencopy", "allow") -- print da tela (hypr/scripts/print)

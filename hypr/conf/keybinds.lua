@@ -40,6 +40,14 @@ bind(mod("B"), hl.dsp.exec_cmd(p.ebar .. "/launch_bar"), "Mostrar/ocultar barra"
 bind(mod("N"), hl.dsp.exec_cmd(p.qs .. " ipc call calendario toggle"), "Calendário (Google Agenda e Tarefas)")
 bind(mod("A"), hl.dsp.exec_cmd(p.ebar .. "/scripts/pop audio"), "Mixer de áudio")
 bind("CTRL + ALT + S", hl.dsp.exec_cmd("~/.config/hypr/scripts/lockscreen"), "Bloquear a tela (wallpaper do horário)")
+-- Print (hypr/scripts/print): salva em ~/Imagens/Capturas de tela e copia
+local print = "~/.config/hypr/scripts/print"
+bind("Print", hl.dsp.exec_cmd(print .. " tela"), "Print da tela inteira")
+bind("SHIFT + Print", hl.dsp.exec_cmd(print .. " area"), "Print de uma área (selecione com o mouse)")
+bind("ALT + Print", hl.dsp.exec_cmd(print .. " janela"), "Print da janela em foco")
+-- para teclados sem a tecla Print
+bind(mod("SHIFT + P"), hl.dsp.exec_cmd(print .. " area"), "Print de uma área (sem tecla Print)")
+bind(mod("CTRL + P"), hl.dsp.exec_cmd(print .. " tela"), "Print da tela inteira (sem tecla Print)")
 bind(mod("X"), hl.dsp.exec_cmd(p.qs .. " ipc call energia toggle"), "Menu de energia (bloquear, sair, desligar...)")
 bind(mod("SHIFT + N"), hl.dsp.exec_cmd(p.qs .. " ipc call notificacoes toggle"), "Central de notificações")
 bind(mod("BackSpace"), hl.dsp.exec_cmd(p.qs .. " ipc call notificacoes descartar"), "Descartar a notificação na tela (do celular: apaga lá também)")

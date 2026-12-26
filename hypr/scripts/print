@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Print da tela: salva em ~/Imagens/Capturas de tela, copia para a área de
+# transferência e avisa com a imagem (botões Editar e Abrir pasta).
+#   print tela     a tela onde está o mouse/foco          (Print)
+#   print area     selecione um pedaço com o mouse        (SHIFT + Print, SUPER + SHIFT + P)
+#   print janela   a janela em foco                       (ALT + Print)
+# Editar abre o satty (setas, texto, destaque); ao salvar, substitui o print.
+set -euo pipefail
+
+modo="${1:-tela}"
+pasta="$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Imagens")/Capturas de tela"
+mkdir -p "$pasta"
+arquivo="$pasta/Captura de tela $(date '+%Y-%m-%d %H-%M-%S').png"
+
+# cores do tema atual para a seleção (eww/bar/_tema.scss, gerado pelo `tema`)
+cor() { sed -n "s/^\$$1: *\(#[0-9A-Fa-f]\{6\}\).*/\1/p" "$HOME/.config/eww/bar/_tema.scss" 2>/dev/null | head -1; }
+primaria="$(cor primaria)"; primaria="${primaria:-#FF79C6}"
+fundo="$(cor fundo)"; fundo="${fundo:-#16121D}"
+
+case "$modo" in
+  tela)
+    monitor="$(hyprctl monitors -j | jq -r '.[] | select(.focused) | .name')"
+    grim -o "$monitor" "$arquivo" ;;
+  area)
+    # Esc ou clique fora cancela sem erro
+    geometria="$(slurp -d -w 2 -c "${primaria}ff" -b "${fundo}88" -s "${primaria}22" -B "${fundo}00")" || exit 0
+    grim -g "$geometria" "$arquivo" ;;
+  janela)
+    geometria="$(hyprctl activewindow -j | jq -r 'select(.at) | "\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"')"
+    [ -n "$geometria" ] || { notify-send -a "Captura de tela" "Nenhuma janela em foco"; exit 1; }
+    grim -g "$geometria" "$arquivo" ;;
+  *)
+    sed -n '2,8p' "$0" >&2; exit 1 ;;
+esac
+
+wl-copy --type image/png < "$arquivo"
+
+# O aviso espera a escolha de um botão (ou fechar), por isso fica no fundo
+(
+  acao="$(notify-send -a "Captura de tela" -i camera-photo -h "string:image-path:$arquivo" \
+    -A editar=Editar -A pasta="Abrir pasta" \
+    "Print salvo e copiado" "$(basename "$arquivo")" 2>/dev/null)" || true
+  case "$acao" in
+    editar) satty --filename "$arquivo" --output-filename "$arquivo" \
+              --copy-command wl-copy --early-exit ;;
+    pasta) xdg-open "$pasta" ;;
+  esac
+) >/dev/null 2>&1 &

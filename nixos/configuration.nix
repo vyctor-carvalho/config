@@ -227,6 +227,9 @@ in
     quickshell # bloqueio (quickshell/lock), OSD, energia e notificações (quickshell/shell)
     libnotify # notify-send, usado pelo hypr/scripts/wallpaper
     wl-clipboard # wl-copy/wl-paste: o tmux copia para o clipboard (tmux/tmux.conf)
+    grim # print da tela (hypr/scripts/print)
+    slurp # selecionar a área do print
+    satty # editar o print (setas, texto, destaque)
     python3 # quickshell/shell/scripts/gcal (Google Agenda e Tarefas no calendário)
     catppuccin-cursors.mochaPink # cursor do Hyprland (hypr/conf/env.lua)
     sddm-wack
