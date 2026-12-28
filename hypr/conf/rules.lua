@@ -42,6 +42,20 @@ hl.window_rule({
 	float = true,
 })
 
+-- Popup de vídeo (Picture-in-Picture do Firefox ou do Chrome, como o do YouTube):
+-- flutua no canto inferior direito, fixado em todos os workspaces e sempre
+-- com a proporção do vídeo ao redimensionar (SUPER + botão direito)
+hl.window_rule({
+	name = "popup-de-video",
+	match = { title = "(?i)picture.in.picture" },
+
+	float = true,
+	pin = true,
+	keep_aspect_ratio = true,
+	size = "640 360",
+	move = "monitor_w-660 monitor_h-380",
+})
+
 -- Barra eww (sakura): blur atrás da barra e dos popups, respeitando os cantos arredondados
 hl.layer_rule({
 	name = "eww-blur",
