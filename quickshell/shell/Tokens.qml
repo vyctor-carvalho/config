@@ -226,6 +226,7 @@ Scope {
         function toggle(): void { tok.aberto ? tok.fechar() : tok.abrir() }
         function abrir(): void { tok.abrir() }
         function fechar(): void { tok.fechar() }
+        function novo(): void { tok.abrir(); tok.novo() }
     }
 
     // ── Peças reaproveitadas ──────────────────────────────────────────────
@@ -297,11 +298,10 @@ Scope {
             height: 36
             radius: 10
             color: Tema.alfa(Tema.texto, 0.07)
-            border.width: entrada.activeFocus ? 1 : 0
-            border.color: Tema.alfa(Tema.primaria, 0.6)
             TextField {
                 id: entrada
                 anchors.fill: parent
+                anchors.margins: 1 // não cobre a borda
                 leftPadding: 12
                 rightPadding: 12
                 verticalAlignment: TextInput.AlignVCenter
@@ -316,6 +316,14 @@ Scope {
                 Keys.onReturnPressed: cp.confirmado()
                 Keys.onEnterPressed: cp.confirmado()
                 Keys.onEscapePressed: tok.voltar()
+            }
+            // Borda por cima do texto: um token comprido não apaga o lado direito
+            Rectangle {
+                anchors.fill: parent
+                radius: parent.radius
+                color: "transparent"
+                border.width: entrada.activeFocus ? 1.5 : 0
+                border.color: Tema.alfa(Tema.primaria, 0.7)
             }
         }
     }
@@ -390,7 +398,7 @@ Scope {
         visible: tok.aberto || tok.saida < 1
         anchors { top: true; left: true }
         margins { top: 6; left: 90 }
-        implicitWidth: 430
+        implicitWidth: 432 // múltiplo de 4: inteiro na escala 1.25, sem cortar a borda direita
         implicitHeight: conteudo.implicitHeight + 36
         exclusiveZone: 0
         color: "transparent"
