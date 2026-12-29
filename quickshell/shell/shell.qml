@@ -3,6 +3,7 @@
 //   Energia.qml      menu de energia (SUPER + X ou botão na barra)
 //   Notificacoes.qml avisos e central de notificações (SUPER + SHIFT + N ou sino na barra)
 //   Calendario.qml   mês + Google Agenda e Tarefas (SUPER + N ou relógio na barra)
+//   Temas.qml        seletor de tema com prévia num terminal com Neovim (SUPER + T)
 //   Wallpapers.qml   seletor de wallpaper com prévia na tela (SUPER + W)
 //   Celular.qml      painel do celular pelo KDE Connect (pílula do celular na barra)
 //   Monitores.qml    monitor principal e lado do outro monitor (SUPER + SHIFT + M)
@@ -19,6 +20,7 @@ ShellRoot {
     Notificacoes {}
     Calendario {}
     Wallpapers {}
+    Temas {}
     Lancador {}
     Celular {}
     Monitores {}

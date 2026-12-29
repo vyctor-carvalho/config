@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""Paletas do comando `tema`, em JSON, para o seletor Temas.qml.
+
+  temas    lista: [{nome, atual, cores: {fundo, texto, primaria, ...}, ansi: [16], nvim: {...}}]
+
+Lê ~/.config/temas/paletas/<nome>.sh (variáveis "#rrggbb" e o vetor cores=(...))
+e as cores do mesmo tema no Neovim (nvim/lua/themes/<nome>.lua), quando houver.
+"""
+import json
+import os
+import re
+
+CONFIG = os.path.expanduser("~/.config")
+PALETAS = os.path.join(CONFIG, "temas", "paletas")
+NVIM = os.path.join(CONFIG, "nvim", "lua", "themes")
+ESTADO = os.path.join(os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state"), "tema")
+HEX = r'"(#[0-9A-Fa-f]{6})"'
+
+
+def paleta(caminho, fundo=0):
+    texto = open(caminho, encoding="utf-8").read()
+    cores, ansi = {}, []
+    # Paleta que reaproveita outra: source "$paletas/<outra>.sh" (o que vem depois sobrepõe)
+    for base in re.findall(r'^\s*(?:source|\.)\s+"?\$paletas/([\w-]+\.sh)"?', texto, re.M):
+        if fundo < 5:
+            c, a, _ = paleta(os.path.join(PALETAS, base), fundo + 1)
+            cores.update(c)
+            ansi = a or ansi
+    cores.update(re.findall(r'^\s*([a-z_]+)=' + HEX, texto, re.M))
+    vetor = re.search(r'cores=\((.*?)\)', texto, re.S)
+    if vetor:
+        ansi = re.findall(HEX, vetor.group(1))
+    descricao = re.match(r'#\s*(.*)', texto)
+    return cores, ansi, descricao.group(1).strip() if descricao else ""
+
+
+def nvim(nome):
+    try:
+        texto = open(os.path.join(NVIM, nome + ".lua"), encoding="utf-8").read()
+    except OSError:
+        return {}
+    return dict(re.findall(r'([A-Za-z_][A-Za-z_0-9]*)\s*=\s*' + HEX, texto))
+
+
+def main():
+    try:
+        atual = open(ESTADO, encoding="utf-8").read().strip()
+    except OSError:
+        atual = ""
+    lista = []
+    for arquivo in sorted(os.listdir(PALETAS)):
+        if not arquivo.endswith(".sh"):
+            continue
+        nome = arquivo[:-3]
+        cores, ansi, descricao = paleta(os.path.join(PALETAS, arquivo))
+        if len(ansi) < 16:
+            ansi = (ansi + ["#808080"] * 16)[:16]
+        lista.append({"nome": nome, "descricao": descricao, "atual": nome == atual,
+                      "cores": cores, "ansi": ansi, "nvim": nvim(nome)})
+    print(json.dumps(lista, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()

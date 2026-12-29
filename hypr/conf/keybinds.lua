@@ -25,7 +25,8 @@ bind(mod("F1"), hl.dsp.exec_cmd(p.qs .. " ipc call lancador abrir atalhos"), "Mo
 -- =========================
 -- PROGRAMAS
 -- =========================
-bind(mod("T"), hl.dsp.exec_cmd(p.terminal), "Abrir terminal")
+bind(mod("Return"), hl.dsp.exec_cmd(p.terminal), "Abrir terminal")
+bind(mod("T"), hl.dsp.exec_cmd(p.qs .. " ipc call temas toggle"), "Escolher o tema (prévia no terminal com Neovim)")
 bind(mod("E"), hl.dsp.exec_cmd(p.fileManager), "Abrir gerenciador de arquivos (yazi)")
 bind(mod("R"), hl.dsp.exec_cmd(p.menu), "Lançador: apps, janelas, comandos, arquivos")
 -- Navegador e tela cheia trocam de tecla conforme o ambiente (ambiente home|work):
