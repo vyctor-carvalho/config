@@ -1,0 +1,46 @@
+/* Tokens do git: cores, botões e campos vêm do tema do GNOME Shell
+   (.button, .button.default, .button:checked, StEntry). Fixas só as marcas. */
+.tokens-git-glifo {
+  font-family: "JetBrainsMono Nerd Font", "AdwaitaMono Nerd Font", "0xProto Nerd Font", "Symbols Nerd Font", monospace;
+}
+.tokens-git-icone-topo { margin-right: 10px; }
+
+.tokens-git-menu { min-width: 400px; }
+.tokens-git-titulo { font-weight: bold; font-size: 15px; color: #ffffff; }
+.tokens-git-dica { font-size: 11px; color: rgba(255, 255, 255, 0.85); }
+.tokens-git-erro { color: #ff5c7a; }
+
+.tokens-git-botao { padding: 6px 12px; }
+
+.tokens-git-item { padding: 8px 12px; spacing: 10px; }
+.tokens-git-marca { width: 36px; height: 36px; border-radius: 18px; }
+.tokens-git-marca-github { background-color: #24292f; }
+.tokens-git-marca-gitlab { background-color: #2b1d33; }
+
+.tokens-git-textos { spacing: 2px; margin-left: 4px; }
+.tokens-git-nome { font-weight: bold; color: #ffffff; }
+.tokens-git-chips { spacing: 6px; }
+.tokens-git-chip {
+  font-family: "JetBrainsMono Nerd Font", "AdwaitaMono Nerd Font", "0xProto Nerd Font", monospace;
+  font-size: 10px; font-weight: bold; color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.16);
+  border-radius: 6px; padding: 1px 7px;
+}
+.tokens-git-pontos { font-size: 7px; letter-spacing: 1px; color: rgba(255, 255, 255, 0.7); }
+
+.tokens-git-acao { padding: 6px 9px; }
+.tokens-git-acao .tokens-git-glifo { font-size: 16px; }
+.tokens-git-acao.tokens-git-perigo:hover { color: #ff5c7a; }
+
+/* diálogos (o fundo e os botões são os do tema) */
+.tokens-git-dialogo .modal-dialog-content-box { spacing: 10px; padding: 20px 24px; }
+.tokens-git-dialogo { min-width: 440px; }
+.tokens-git-dialogo-titulo { font-size: 18px; font-weight: bold; }
+.tokens-git-dialogo-texto { font-size: 13px; }
+.tokens-git-campo { spacing: 4px; }
+.tokens-git-titulo-campo { font-size: 11px; font-weight: bold; color: rgba(255, 255, 255, 0.85); }
+.tokens-git-linha { spacing: 10px; }
+.tokens-git-grupo { spacing: 6px; }
+.tokens-git-opcao { padding: 6px 12px; }
+.tokens-git-opcao:checked .tokens-git-opcao-texto { font-weight: bold; }
+.tokens-git-opcao-linha { spacing: 7px; }

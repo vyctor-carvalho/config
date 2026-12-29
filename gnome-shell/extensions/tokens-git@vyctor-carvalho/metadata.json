@@ -1,0 +1,7 @@
+{
+  "uuid": "tokens-git@vyctor-carvalho",
+  "name": "Tokens do git",
+  "description": "Guarda tokens de acesso do GitHub e do GitLab no chaveiro do sistema. Copiar ou apagar pede a senha do usuário.",
+  "shell-version": ["46", "47", "48"],
+  "url": "https://github.com/vyctor-carvalho/config"
+}
