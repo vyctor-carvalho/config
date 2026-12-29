@@ -2,20 +2,14 @@
 # your system. Help is available in the configuration.nix(5) man page, on
 # https://search.nixos.org/options and in the NixOS manual (`nixos-help`).
 
-{ config, lib, pkgs, ... }:
+{ config, lib, pkgs, ambiente, ... }:
 
 let
-  # Usuário da máquina: a conta e a pasta pessoal saem daqui
+  # Usuário da máquina: a conta sai daqui
   usuario = "vyctor";
-  casa = "/home/${usuario}";
 
-  # Ambiente desta máquina (comando `ambiente home|work`, arquivo fora do git).
-  # Lido no rebuild, que já usa --impure; sem o arquivo, vale home.
-  arquivoAmbiente = "${casa}/.config/ambiente/atual";
-  ambiente =
-    if builtins.pathExists arquivoAmbiente
-    then lib.removeSuffix "\n" (builtins.readFile arquivoAmbiente)
-    else "home";
+  # Ambiente desta máquina (home|work): vem do flake.nix, que tem uma versão para
+  # cada um; o nixos/rebuild escolhe pelo `ambiente` (ambiente/atual, fora do git).
   trabalho = ambiente == "work";
 
   # Plugins de fora do oh-my-zsh usados no zsh/.zshrc, no formato que ele
@@ -51,11 +45,7 @@ let
   '';
 in
 {
-  imports =
-    [ # Hardware de cada máquina: gerado pelo próprio NixOS na instalação
-      # (fica fora do repo; por isso o rebuild usa --impure).
-      /etc/nixos/hardware-configuration.nix
-    ];
+  # O hardware (nixos/hardware/nixos-btw.nix) entra pelo flake.nix
 
   # Use the systemd-boot EFI boot loader.
   boot.loader.systemd-boot.enable = true;

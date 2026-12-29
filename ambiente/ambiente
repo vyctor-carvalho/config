@@ -12,7 +12,7 @@
 #         login usam o wallpaper da noite
 #   atalhos: SUPER + Y abre o navegador em home, SUPER + F em work
 #            (a tela cheia fica na outra tecla; veja hypr/conf/keybinds.lua)
-# A tela de login (SDDM) lê o ambiente no nixos-rebuild (nixos/configuration.nix).
+# A tela de login (SDDM) muda pelo nixos/rebuild, que escolhe a versão do flake.nix.
 set -euo pipefail
 
 arquivo="$(dirname "$(readlink -f "$0")")/atual"
@@ -32,7 +32,7 @@ case "${1-}" in
     fi
     echo "Ambiente: $1"
     if [ -e /etc/NIXOS ]; then
-      echo "Para valer também na tela de login: sudo nixos-rebuild switch --flake ~/.config#nixos-btw --impure"
+      echo "Para valer também na tela de login: ~/.config/nixos/rebuild"
     fi ;;
   monitor)
     # monitor principal (o que troca de workspace); o outro vira a extensão

@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Aplica a config do NixOS deste repo, na versão do ambiente da máquina:
+#   nixos/rebuild              switch com o ambiente atual (ambiente/atual; sem ele, home)
+#   nixos/rebuild boot|test    outro modo do nixos-rebuild
+#   nixos/rebuild --hardware   grava o hardware desta máquina no repo
+#                              (nixos/hardware/<ambiente>.nix) antes de aplicar;
+#                              necessário na primeira vez em cada máquina
+set -euo pipefail
+
+dir="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
+export NIX_CONFIG="experimental-features = nix-command flakes"
+
+ambiente="$(cat "$dir/ambiente/atual" 2>/dev/null || echo home)"
+case "$ambiente" in
+	work) alvo=nixos-btw-work; nome="do trabalho" ;;
+	*) ambiente=home; alvo=nixos-btw; nome="de casa" ;;
+esac
+
+hw="$dir/nixos/hardware/$ambiente.nix"
+
+if [ "${1-}" = --hardware ]; then
+	shift
+	{
+		echo "# Hardware da máquina $nome (ambiente $ambiente): discos, módulos do kernel, CPU."
+		echo "# Gerado pelo nixos-generate-config. Em cada máquina: nixos/rebuild --hardware"
+		echo "# grava o dela em nixos/hardware/<ambiente>.nix (o rebuild não precisa de --impure)."
+		sudo nixos-generate-config --show-hardware-config
+	} >"$hw.novo"
+	mv "$hw.novo" "$hw"
+	echo ">> Hardware gravado em $hw"
+fi
+[ -f "$hw" ] || { echo "Sem o hardware desta máquina ($hw): rode nixos/rebuild --hardware" >&2; exit 1; }
+# O flake só enxerga arquivos que o git conhece
+git -C "$dir" add "$hw"
+
+echo ">> nixos-rebuild ${1:-switch} ($alvo, ambiente $ambiente)"
+sudo nixos-rebuild "${1:-switch}" --flake "$dir#$alvo"
