@@ -1,5 +1,9 @@
-# Janela
-window-decoration = none
+# Janela: auto escolhe pela sessão. No Hyprland a decoração fica com o
+# compositor (que já arredonda, hypr/conf/look.lua); no GNOME usa a do GTK,
+# com cantos arredondados (janela.css) e sem a barra de título
+window-decoration = auto
+gtk-titlebar = false
+gtk-custom-css = janela.css
 
 # Fundo
 background-opacity = 0.80
