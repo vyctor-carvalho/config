@@ -2,7 +2,9 @@
 # Print da tela: salva em ~/Imagens/Capturas de tela, copia para a área de
 # transferência e avisa com a imagem (botões Editar e Abrir pasta).
 #   print tela     a tela onde está o mouse/foco          (Print)
-#   print area     selecione um pedaço com o mouse        (SHIFT + Print, SUPER + SHIFT + P)
+#   print area     marque um pedaço, ajuste e confirme    (SHIFT + Print, SUPER + SHIFT + P)
+#                  (seleção no Quickshell: quickshell/shell/Recorte.qml; sem ele, slurp)
+#   print geometria "X,Y LxA"  a área já escolhida (o Recorte.qml chama ao confirmar)
 #   print janela   a janela em foco                       (ALT + Print)
 # Editar abre o satty (setas, texto, destaque); ao salvar, substitui o print.
 set -euo pipefail
@@ -22,15 +24,21 @@ case "$modo" in
     monitor="$(hyprctl monitors -j | jq -r '.[] | select(.focused) | .name')"
     grim -o "$monitor" "$arquivo" ;;
   area)
-    # Esc ou clique fora cancela sem erro
+    # A seleção com ajuste fica no Quickshell, que chama `print geometria` ao confirmar
+    monitor="$(hyprctl monitors -j | jq -r '.[] | select(.focused) | .name')"
+    if quickshell -c shell ipc call recorte abrir "$monitor" >/dev/null 2>&1; then exit 0; fi
+    # Sem o Quickshell: slurp (Esc ou clique fora cancela sem erro)
     geometria="$(slurp -d -w 2 -c "${primaria}ff" -b "${fundo}88" -s "${primaria}22" -B "${fundo}00")" || exit 0
     grim -g "$geometria" "$arquivo" ;;
+  geometria)
+    [ -n "${2:-}" ] || { sed -n '2,10p' "$0" >&2; exit 1; }
+    grim -g "$2" "$arquivo" ;;
   janela)
     geometria="$(hyprctl activewindow -j | jq -r 'select(.at) | "\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"')"
     [ -n "$geometria" ] || { notify-send -a "Captura de tela" "Nenhuma janela em foco"; exit 1; }
     grim -g "$geometria" "$arquivo" ;;
   *)
-    sed -n '2,8p' "$0" >&2; exit 1 ;;
+    sed -n '2,10p' "$0" >&2; exit 1 ;;
 esac
 
 wl-copy --type image/png < "$arquivo"
