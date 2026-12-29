@@ -3,7 +3,8 @@
 // conferir a senha do usuário (3 tentativas; errou as 3, espera 1 minuto).
 // Os tokens ficam no chaveiro do sistema; dados e ações pelo scripts/tokens.
 //
-//   a  adicionar    Esc  voltar / fechar
+//   j/k ↑/↓  escolher   c/Enter  copiar   d/Delete  apagar   a  adicionar   Esc  voltar / fechar
+//   SUPER + G abre e fecha
 //   quickshell -c shell ipc call tokens toggle
 import QtQuick
 import QtQuick.Controls
@@ -18,6 +19,7 @@ Scope {
     property bool aberto: false
     property string modo: "lista" // lista · novo · senha
     property var lista: []
+    property int sel: 0 // token escolhido pelo teclado
     property string aviso: ""
     property bool avisoErro: false
 
@@ -52,6 +54,7 @@ Scope {
     function abrir() {
         aberto = true
         modo = "lista"
+        sel = 0
         atualizar()
     }
     function fechar() {
@@ -173,6 +176,7 @@ Scope {
         stdout: StdioCollector {
             onStreamFinished: {
                 try { tok.lista = JSON.parse(text) } catch (e) { tok.lista = [] }
+                tok.sel = Math.max(0, Math.min(tok.sel, tok.lista.length - 1))
             }
         }
     }
@@ -421,8 +425,15 @@ Scope {
 
             Keys.onPressed: function (e) {
                 if (!tok.aberto) { e.accepted = true; return } // saindo da tela
+                var t = tok.lista[tok.sel]
                 if (e.key === Qt.Key_Escape) tok.voltar()
-                else if (e.key === Qt.Key_A && tok.modo === "lista") tok.novo()
+                else if (tok.modo !== "lista") return
+                else if (e.key === Qt.Key_A) tok.novo()
+                else if (e.key === Qt.Key_J || e.key === Qt.Key_Down) tok.sel = Math.min(tok.sel + 1, tok.lista.length - 1)
+                else if (e.key === Qt.Key_K || e.key === Qt.Key_Up) tok.sel = Math.max(tok.sel - 1, 0)
+                else if (e.key === Qt.Key_G) tok.sel = (e.modifiers & Qt.ShiftModifier) ? tok.lista.length - 1 : 0
+                else if (t && (e.key === Qt.Key_C || e.key === Qt.Key_Y || e.key === Qt.Key_Return || e.key === Qt.Key_Enter)) tok.pedirSenha("copiar", t)
+                else if (t && (e.key === Qt.Key_D || e.key === Qt.Key_X || e.key === Qt.Key_Delete)) tok.pedirSenha("remover", t)
                 else return
                 e.accepted = true
             }
@@ -478,6 +489,7 @@ Scope {
 
                 // ── Lista ─────────────────────────────────────────────────
                 Flickable {
+                    id: rolagem
                     visible: tok.modo === "lista" && tok.lista.length > 0
                     width: parent.width
                     height: Math.min(lista.implicitHeight, 430)
@@ -494,10 +506,19 @@ Scope {
                             Rectangle {
                                 id: cartao
                                 required property var modelData
+                                required property int index
+                                readonly property bool escolhido: index === tok.sel
                                 width: lista.width
                                 height: 78
                                 radius: 14
-                                color: Tema.alfa(Tema.texto, 0.05)
+                                color: escolhido ? Tema.alfa(Tema.primaria, 0.12) : Tema.alfa(Tema.texto, 0.05)
+                                border.width: escolhido ? 1 : 0
+                                border.color: Tema.alfa(Tema.primaria, 0.5)
+                                // Rola a lista até o escolhido
+                                onEscolhidoChanged: if (escolhido) {
+                                    if (y < rolagem.contentY) rolagem.contentY = y
+                                    else if (y + height > rolagem.contentY + rolagem.height) rolagem.contentY = y + height - rolagem.height
+                                }
 
                                 Marca {
                                     id: marca
@@ -597,7 +618,7 @@ Scope {
                                                 anchors.fill: parent
                                                 hoverEnabled: true
                                                 cursorShape: Qt.PointingHandCursor
-                                                onClicked: tok.pedirSenha(acao.modelData.acao, cartao.modelData)
+                                                onClicked: { tok.sel = cartao.index; tok.pedirSenha(acao.modelData.acao, cartao.modelData) }
                                             }
                                             ToolTip.visible: toqueAcao.containsMouse
                                             ToolTip.delay: 600
@@ -790,7 +811,7 @@ Scope {
                 }
 
                 Text {
-                    text: tok.modo === "lista" ? "a adicionar · Esc fechar" : "Enter confirmar · Esc voltar"
+                    text: tok.modo === "lista" ? (tok.lista.length ? "j/k escolher · c copiar · d apagar · a adicionar · Esc fechar" : "a adicionar · Esc fechar") : "Enter confirmar · Esc voltar"
                     color: Tema.alfa(Tema.apagado, 0.8)
                     font.family: Tema.fonte
                     font.pixelSize: 10

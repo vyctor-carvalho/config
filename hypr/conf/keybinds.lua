@@ -50,6 +50,7 @@ bind(mod("SHIFT + P"), hl.dsp.exec_cmd(print .. " area"), "Print de uma área (s
 bind(mod("CTRL + P"), hl.dsp.exec_cmd(print .. " tela"), "Print da tela inteira (sem tecla Print)")
 bind(mod("X"), hl.dsp.exec_cmd(p.qs .. " ipc call energia toggle"), "Menu de energia (bloquear, sair, desligar...)")
 bind(mod("SHIFT + N"), hl.dsp.exec_cmd(p.qs .. " ipc call notificacoes toggle"), "Central de notificações")
+bind(mod("G"), hl.dsp.exec_cmd(p.qs .. " ipc call tokens toggle"), "Tokens do git (GitHub e GitLab): copiar, apagar, adicionar")
 bind(mod("BackSpace"), hl.dsp.exec_cmd(p.qs .. " ipc call notificacoes descartar"), "Descartar a notificação na tela (do celular: apaga lá também)")
 
 -- Wallpaper (imagens em ~/.config/wallpapers)
