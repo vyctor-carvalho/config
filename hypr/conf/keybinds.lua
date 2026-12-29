@@ -74,7 +74,8 @@ bind(mod("V"), hl.dsp.window.float({ action = "toggle" }), "Alternar janela flut
 bind(mod(teclaTelaCheia), hl.dsp.window.fullscreen(), "Tela cheia")
 bind(mod("P"), hl.dsp.window.pseudo(), "Pseudo-tile")
 bind(mod("O"), hl.dsp.window.pin({ action = "toggle" }), "Fixar janela flutuante em todos os workspaces")
-bind(mod("J"), hl.dsp.layout("togglesplit"), "Alternar divisão (dwindle)")
+-- I de "inverter" (o J ficou para mover a janela)
+bind(mod("I"), hl.dsp.layout("togglesplit"), "Alternar divisão (dwindle)")
 
 -- Foco: CTRL + ALT + H/J/K/L
 bind("CTRL + ALT + H", hl.dsp.focus({ direction = "left" }), "Focar janela à esquerda")
@@ -82,22 +83,34 @@ bind("CTRL + ALT + L", hl.dsp.focus({ direction = "right" }), "Focar janela à d
 bind("CTRL + ALT + K", hl.dsp.focus({ direction = "up" }), "Focar janela acima")
 bind("CTRL + ALT + J", hl.dsp.focus({ direction = "down" }), "Focar janela abaixo")
 
--- Mover: SUPER + SHIFT + H/J/K/L
-bind(mod("SHIFT + H"), hl.dsp.window.move({ direction = "left" }), "Mover janela para a esquerda")
-bind(mod("SHIFT + J"), hl.dsp.window.move({ direction = "down" }), "Mover janela para baixo")
-bind(mod("SHIFT + K"), hl.dsp.window.move({ direction = "up" }), "Mover janela para cima")
-bind(mod("SHIFT + L"), hl.dsp.window.move({ direction = "right" }), "Mover janela para a direita")
+-- Mover: SUPER + H/J/K/L
+-- Lado a lado, troca de lugar com a vizinha (swap): o move tira a janela e encaixa
+-- de novo, e o dwindle refazia a divisão escolhida no Super+I. Flutuante, move.
+local function mover(direcao)
+	return function()
+		local w = hl.get_active_window()
+		if w and w.floating then
+			hl.dispatch(hl.dsp.window.move({ direction = direcao }))
+		else
+			hl.dispatch(hl.dsp.window.swap({ direction = direcao }))
+		end
+	end
+end
+bind(mod("H"), mover("left"), "Mover janela para a esquerda")
+bind(mod("J"), mover("down"), "Mover janela para baixo")
+bind(mod("K"), mover("up"), "Mover janela para cima")
+bind(mod("L"), mover("right"), "Mover janela para a direita")
 
 -- Mouse: SUPER + botão esquerdo/direito arrastando
 bind(mod("mouse:272"), hl.dsp.window.drag(), "Arrastar janela", { mouse = true })
 bind(mod("mouse:273"), hl.dsp.window.resize(), "Redimensionar janela", { mouse = true })
 
--- Redimensionar pelo teclado: SUPER + CTRL + H/J/K/L (segure para repetir)
+-- Redimensionar pelo teclado: SUPER + SHIFT + H/J/K/L (segure para repetir)
 local passo = 40
-bind(mod("CTRL + H"), hl.dsp.window.resize({ x = -passo, y = 0, relative = true }), "Diminuir a largura da janela", { repeating = true })
-bind(mod("CTRL + L"), hl.dsp.window.resize({ x = passo, y = 0, relative = true }), "Aumentar a largura da janela", { repeating = true })
-bind(mod("CTRL + K"), hl.dsp.window.resize({ x = 0, y = -passo, relative = true }), "Diminuir a altura da janela", { repeating = true })
-bind(mod("CTRL + J"), hl.dsp.window.resize({ x = 0, y = passo, relative = true }), "Aumentar a altura da janela", { repeating = true })
+bind(mod("SHIFT + H"), hl.dsp.window.resize({ x = -passo, y = 0, relative = true }), "Diminuir a largura da janela", { repeating = true })
+bind(mod("SHIFT + L"), hl.dsp.window.resize({ x = passo, y = 0, relative = true }), "Aumentar a largura da janela", { repeating = true })
+bind(mod("SHIFT + K"), hl.dsp.window.resize({ x = 0, y = -passo, relative = true }), "Diminuir a altura da janela", { repeating = true })
+bind(mod("SHIFT + J"), hl.dsp.window.resize({ x = 0, y = passo, relative = true }), "Aumentar a altura da janela", { repeating = true })
 
 -- =========================
 -- WORKSPACES
