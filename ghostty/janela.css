@@ -1,0 +1,19 @@
+/* Cantos arredondados no Ghostty (gtk-custom-css no config.ghostty).
+   O GTK tira o arredondamento quando a janela está encaixada (Tiling Shell)
+   ou maximizada; aqui fica arredondada em qualquer estado. */
+window.csd,
+window.csd.tiled,
+window.csd.tiled-top,
+window.csd.tiled-bottom,
+window.csd.tiled-left,
+window.csd.tiled-right,
+window.csd.maximized {
+  border-radius: 12px;
+}
+
+/* O conteúdo também é cortado na curva, senão o terminal cobre os cantos */
+window.csd > *,
+window.csd.tiled > *,
+window.csd.maximized > * {
+  border-radius: 12px;
+}

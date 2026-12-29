@@ -1,5 +1,8 @@
-# Janela
-window-decoration = none
+# Janela: decoração do GTK (cantos arredondados e sombra do GNOME),
+# mas sem a barra de título
+window-decoration = client
+gtk-titlebar = false
+gtk-custom-css = janela.css
 
 # Fonte
 font-family = 0xProto Nerd Font
