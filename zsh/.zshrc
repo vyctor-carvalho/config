@@ -196,7 +196,7 @@ export PATH="$PATH:/opt/nvim"
 
 
 # Added by Antigravity CLI installer
-export PATH="/home/vyctor/.local/bin:$PATH"
+export PATH="$HOME/.local/bin:$PATH"
 
 
 # Load Angular CLI autocompletion.

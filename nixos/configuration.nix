@@ -5,9 +5,13 @@
 { config, lib, pkgs, ... }:
 
 let
+  # Usuário da máquina: a conta e a pasta pessoal saem daqui
+  usuario = "vyctor";
+  casa = "/home/${usuario}";
+
   # Ambiente desta máquina (comando `ambiente home|work`, arquivo fora do git).
   # Lido no rebuild, que já usa --impure; sem o arquivo, vale home.
-  arquivoAmbiente = "/home/vyctor/.config/ambiente/atual";
+  arquivoAmbiente = "${casa}/.config/ambiente/atual";
   ambiente =
     if builtins.pathExists arquivoAmbiente
     then lib.removeSuffix "\n" (builtins.readFile arquivoAmbiente)
@@ -174,7 +178,7 @@ in
   virtualisation.docker.enable = true;
 
   # Define a user account. Don't forget to set a password with ‘passwd’.
-  users.users.vyctor = {
+  users.users.${usuario} = {
     isNormalUser = true;
     extraGroups = [ "wheel" "docker" "networkmanager" "video" "audio" ]; # Enable ‘sudo’ for the user.
     packages = with pkgs; [

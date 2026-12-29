@@ -4,7 +4,6 @@
 
 (defvar eww "eww -c $HOME/.config/eww/bar")
 (defvar scripts "$HOME/.config/eww/bar/scripts")
-(defvar fallback_icon "/home/vyctor/.config/eww/bar/images/music.png")
 
 ;; Variáveis
 (defpoll clock_time :interval "5s" "date +%H:%M")
@@ -77,7 +76,7 @@
 (defwidget windowpill []
   (box :class "windowpill" :space-evenly false :spacing 6 :tooltip "${win.top}: ${win.bottom}"
     (image :class "win_icon" :visible {win.icon != ""}
-           :path {win.icon != "" ? win.icon : fallback_icon}
+           :path {win.icon != "" ? win.icon : "${EWW_CONFIG_DIR}/images/music.png"}
            :image-width 16 :image-height 16)
     (label :class "win_desk" :visible {win.icon == ""} :text "󰍹")
     (box :orientation "v" :space-evenly false :valign "center"

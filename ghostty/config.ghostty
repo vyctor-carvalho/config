@@ -18,7 +18,7 @@ window-padding-y = 0
 window-padding-color = extend
 
 # Imagem de fundo
-#background-image = /home/vyctor-carvalho/Imagens/wallpapers/sunset-ronin-ghost-of-tsushima-40-3440x1440.jpeg
+#background-image = ~/Imagens/wallpapers/<imagem>.jpeg
 #background-image-opacity = 0.10
 background-image-position = center
 background-image-fit = cover

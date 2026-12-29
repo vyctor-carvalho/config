@@ -133,3 +133,6 @@ avatar/.*-512.png
 
 # KDE Connect: chave privada e pareamentos desta máquina (nunca no git)
 kdeconnect/
+
+# Favoritos do GTK: o próprio GTK grava, com os caminhos desta máquina
+gtk-3.0/bookmarks
