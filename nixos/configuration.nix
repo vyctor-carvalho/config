@@ -231,6 +231,7 @@ in
     slurp # selecionar a área do print
     satty # editar o print (setas, texto, destaque)
     python3 # quickshell/shell/scripts/gcal (Google Agenda e Tarefas no calendário)
+    libsecret # secret-tool: tokens do git no chaveiro (quickshell/shell/scripts/tokens)
     catppuccin-cursors.mochaPink # cursor do Hyprland (hypr/conf/env.lua)
     sddm-wack
   ];
@@ -285,6 +286,12 @@ in
   
   # Tela de bloqueio do Hyprland (o módulo também cria a regra PAM da senha)
   programs.hyprlock.enable = true;
+
+  # Chaveiro (Secret Service): guarda os tokens do git do painel Tokens.qml.
+  # O GNOME já liga o gnome-keyring; fica explícito porque o Hyprland também usa,
+  # e o login no SDDM desbloqueia o chaveiro com a mesma senha.
+  services.gnome.gnome-keyring.enable = true;
+  security.pam.services.sddm.enableGnomeKeyring = true;
 
   programs.zsh.enable = true;
   # Vai para o /etc/zshenv, lido por todo zsh antes de qualquer arquivo do usuário.

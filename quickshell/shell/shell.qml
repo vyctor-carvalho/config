@@ -6,6 +6,7 @@
 //   Wallpapers.qml   seletor de wallpaper com prévia na tela (SUPER + W)
 //   Celular.qml      painel do celular pelo KDE Connect (pílula do celular na barra)
 //   Monitores.qml    monitor principal e lado do outro monitor (SUPER + SHIFT + M)
+//   Tokens.qml       tokens de acesso do GitHub/GitLab no chaveiro (ícone do git na barra)
 //   Lancador.qml     lançador no lugar do rofi: apps, janelas, comandos, arquivos, atalhos (SUPER + R / SUPER + F1)
 // Cores em Tema.qml, gerado pelo comando `tema` (modelo em temas/modelos/quickshell.qml).
 // Salvar qualquer arquivo daqui recarrega na hora.
@@ -20,4 +21,5 @@ ShellRoot {
     Lancador {}
     Celular {}
     Monitores {}
+    Tokens {}
 }

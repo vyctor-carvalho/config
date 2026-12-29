@@ -104,9 +104,18 @@
       (revealer :transition "slideright" :duration "350ms" :reveal {cel.novo != ""}
         (label :class "phone_new" :text "󰍡  ${cel.novo}" :limit-width 34 :show_truncated true)))))
 
+;; tokens de acesso do git (GitHub/GitLab): sempre visível, mesmo sem nenhum token.
+;; Clique: painel do quickshell (lista, adicionar, copiar com a senha do usuário)
+(defwidget gittokens []
+  (button :class "gittokens" :onclick "${scripts}/pop close; ${qs} tokens toggle"
+          :tooltip "tokens de acesso do git (GitHub e GitLab)"
+    (label :text "󰊢")))
+
 (defwidget left []
   (box :space-evenly false :halign "start" :valign "center" :class "pill left_pill"
     (clock_module)
+    (sep)
+    (gittokens)
     (sep)
     (box :visible {cel.on} :space-evenly false
       (phone)

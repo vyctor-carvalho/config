@@ -1,0 +1,171 @@
+#!/usr/bin/env python3
+"""Tokens de acesso do GitHub e do GitLab, para o painel Tokens.qml.
+
+O token fica no chaveiro do sistema (Secret Service do gnome-keyring, por
+`secret-tool`), nunca em arquivo. Os dados que não são segredo (nome, conta,
+escopo...) ficam em ~/.local/share/tokens-git/tokens.json.
+
+  tokens listar            JSON com os tokens cadastrados, sem o valor
+  tokens adicionar DADOS   cadastra; DADOS é um JSON com nome, provedor
+                           (github|gitlab), host, usuario, escopo (geral|projeto),
+                           projeto e permissao (leitura|escrita|ambos).
+                           O token vem pela entrada padrão (fora da lista de processos)
+  tokens copiar ID         põe o token na área de transferência e limpa
+                           depois de 45 s, se ainda for ele que estiver lá
+  tokens remover ID        apaga do chaveiro e da lista
+
+Ver ou apagar à mão: `secret-tool search --all app tokens-git` ou o Seahorse.
+"""
+import json
+import os
+import subprocess
+import sys
+import time
+import uuid
+
+PASTA = os.path.join(os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share"), "tokens-git")
+ARQUIVO = os.path.join(PASTA, "tokens.json")
+APP = "tokens-git"
+LIMPAR_EM = 45  # segundos até tirar o token da área de transferência
+
+PROVEDORES = {"github": "github.com", "gitlab": "gitlab.com"}
+PERMISSOES = ("leitura", "escrita", "ambos")
+
+
+def responder(dados, codigo=0):
+    print(json.dumps(dados, ensure_ascii=False))
+    sys.exit(codigo)
+
+
+def falhar(msg):
+    responder({"ok": False, "erro": msg}, 1)
+
+
+def ler():
+    try:
+        with open(ARQUIVO, encoding="utf-8") as f:
+            lista = json.load(f)
+        return lista if isinstance(lista, list) else []
+    except (OSError, ValueError):
+        return []
+
+
+def gravar(lista):
+    os.makedirs(PASTA, mode=0o700, exist_ok=True)
+    tmp = ARQUIVO + ".tmp"
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        json.dump(lista, f, ensure_ascii=False, indent=2)
+    os.replace(tmp, ARQUIVO)
+
+
+def secret(*args, entrada=None):
+    try:
+        return subprocess.run(["secret-tool", *args], input=entrada, capture_output=True,
+                              text=True, timeout=20)
+    except FileNotFoundError:
+        falhar("secret-tool não encontrado (pacote libsecret)")
+    except subprocess.TimeoutExpired:
+        falhar("o chaveiro não respondeu (gnome-keyring rodando e desbloqueado?)")
+
+
+def adicionar(bruto):
+    try:
+        d = json.loads(bruto)
+    except ValueError:
+        falhar("dados inválidos")
+    token = sys.stdin.read().strip()
+    provedor = d.get("provedor")
+    escopo = d.get("escopo")
+    projeto = (d.get("projeto") or "").strip()
+    if not token:
+        falhar("o token está vazio")
+    if provedor not in PROVEDORES:
+        falhar("escolha GitHub ou GitLab")
+    if d.get("permissao") not in PERMISSOES:
+        falhar("escolha leitura, escrita ou ambos")
+    if escopo not in ("geral", "projeto"):
+        falhar("escolha geral ou projeto")
+    if escopo == "projeto" and not projeto:
+        falhar("diga qual é o projeto (ex.: grupo/repositorio)")
+    usuario = (d.get("usuario") or "").strip()
+    if not usuario:
+        falhar("diga o usuário da conta")
+    host = (d.get("host") or "").strip().removeprefix("https://").strip("/") or PROVEDORES[provedor]
+
+    item = {
+        "id": uuid.uuid4().hex[:12],
+        "nome": (d.get("nome") or "").strip() or (projeto if escopo == "projeto" else host),
+        "provedor": provedor,
+        "host": host,
+        "usuario": usuario,
+        "escopo": escopo,
+        "projeto": projeto if escopo == "projeto" else "",
+        "permissao": d["permissao"],
+        "criado": time.strftime("%Y-%m-%d"),
+    }
+    r = secret("store", "--label", f"Token {provedor} · {usuario}@{host} · {item['nome']}",
+               "app", APP, "id", item["id"], "provedor", provedor, "host", host,
+               "usuario", usuario, entrada=token)
+    if r.returncode != 0:
+        falhar("o chaveiro recusou: " + (r.stderr.strip() or "erro desconhecido"))
+    lista = ler()
+    lista.append(item)
+    gravar(lista)
+    responder({"ok": True, "id": item["id"]})
+
+
+def copiar(tid):
+    r = secret("lookup", "app", APP, "id", tid)
+    token = (r.stdout or "").strip()
+    if r.returncode != 0 or not token:
+        falhar("token não encontrado no chaveiro")
+    try:
+        subprocess.run(["wl-copy"], input=token, text=True, check=True, timeout=10,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    except (OSError, subprocess.SubprocessError):
+        falhar("não deu para copiar (wl-copy)")
+    # Processo separado limpa a área de transferência depois de LIMPAR_EM s
+    if os.fork() == 0:
+        os.setsid()
+        devnull = os.open(os.devnull, os.O_RDWR)
+        for fd in (0, 1, 2):
+            os.dup2(devnull, fd)
+        time.sleep(LIMPAR_EM)
+        try:
+            atual = subprocess.run(["wl-paste", "--no-newline"], capture_output=True,
+                                   text=True, timeout=5).stdout
+            if atual.strip() == token:
+                subprocess.run(["wl-copy", "--clear"], timeout=5)
+        except (OSError, subprocess.SubprocessError):
+            pass
+        os._exit(0)
+    responder({"ok": True, "limpa_em": LIMPAR_EM})
+
+
+def remover(tid):
+    lista = ler()
+    if not any(t.get("id") == tid for t in lista):
+        falhar("token não encontrado")
+    secret("clear", "app", APP, "id", tid)
+    gravar([t for t in lista if t.get("id") != tid])
+    responder({"ok": True})
+
+
+def main():
+    cmd, args = (sys.argv[1] if len(sys.argv) > 1 else "listar"), sys.argv[2:]
+    if cmd == "listar":
+        responder(ler())
+    elif cmd == "adicionar" and args:
+        adicionar(args[0])
+    elif cmd == "copiar" and args:
+        copiar(args[0])
+    elif cmd == "remover" and args:
+        remover(args[0])
+    else:
+        print(__doc__, file=sys.stderr)
+        sys.exit(2)
+
+
+if __name__ == "__main__":
+    main()

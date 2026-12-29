@@ -57,6 +57,11 @@ $pill_bg: rgba($fundo, 0.92);
 .clock label { font-size: 12px; }
 .clock:hover { background-color: $hover; }
 
+/* tokens do git */
+.gittokens { padding: 0px 5px; border-radius: 3px; }
+.gittokens label { font-size: 13px; color: $primaria; }
+.gittokens:hover { background-color: $hover; }
+
 /* celular (KDE Connect) - ASCII only */
 .phone { padding: 0px 4px; border-radius: 10px; }
 .phone:hover { background-color: $hover; }
