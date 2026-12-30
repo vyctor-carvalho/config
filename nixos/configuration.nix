@@ -225,6 +225,7 @@ in
     slurp # selecionar a área do print
     satty # editar o print (setas, texto, destaque)
     python3 # quickshell/shell/scripts/gcal (Google Agenda e Tarefas no calendário)
+    google-chrome # navegador (proprietário: liberado pelo nixpkgs.config.allowUnfree)
     libsecret # secret-tool: tokens do git no chaveiro (quickshell/shell/scripts/tokens)
     catppuccin-cursors.mochaPink # cursor do Hyprland (hypr/conf/env.lua)
     sddm-wack
