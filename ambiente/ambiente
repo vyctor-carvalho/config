@@ -26,7 +26,7 @@ case "${1-}" in
       [ "$1" = home ] && atraso=600 || atraso=0
       gsettings set org.gnome.desktop.session idle-delay "$atraso"
     fi
-    # O Hyprland lê o ambiente ao carregar a config (atalhos do navegador e da tela cheia)
+    # O Hyprland lê o ambiente ao carregar a config (variável AMBIENTE dos scripts)
     if [ -n "${HYPRLAND_INSTANCE_SIGNATURE-}" ] && command -v hyprctl >/dev/null; then
       hyprctl reload >/dev/null
     fi
