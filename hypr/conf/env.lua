@@ -8,8 +8,11 @@ hl.env("HYPRCURSOR_SIZE", "24")
 hl.env("GTK_IM_MODULE", "simple")
 
 -- home ou work (ver ~/.config/ambiente/ambiente); o mesmo $AMBIENTE do zsh.
--- Os atalhos também usam: require("conf.ambiente") devolve "home" ou "work".
-hl.env("AMBIENTE", require("conf.ambiente"))
+-- require("conf.ambiente") devolve "home" ou "work".
+-- Entre parênteses de propósito: na primeira vez que carrega o módulo, o require
+-- do Lua devolve também o caminho do arquivo, que iria como 3º argumento do
+-- hl.env (o "dbus", que precisa ser true/false) e dava erro no Hyprland.
+hl.env("AMBIENTE", (require("conf.ambiente")))
 
 -- Permissões (mudanças aqui exigem reiniciar o Hyprland)
 -- See https://wiki.hypr.land/Configuring/Advanced-and-Cool/Permissions/
