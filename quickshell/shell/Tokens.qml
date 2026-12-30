@@ -108,7 +108,7 @@ Scope {
             mostrarAviso("Senha errada 3 vezes. Tente de novo em " + falta + " s.", true)
             return
         }
-        pedido = { acao: acao, id: t.id, nome: t.nome }
+        pedido = { acao: acao, id: t.id, nome: t.nome, provedor: t.provedor }
         tentativas = maxTentativas
         erroSenha = ""
         modo = "senha"
@@ -135,6 +135,7 @@ Scope {
         executar.command = [script, p.acao, p.id]
         executar.acao = p.acao
         executar.nome = p.nome
+        executar.provedor = p.provedor
         executar.running = true
     }
     function senhaErrada() {
@@ -208,14 +209,21 @@ Scope {
         id: executar
         property string acao: ""
         property string nome: ""
+        property string provedor: ""
         stdout: StdioCollector {
             onStreamFinished: {
                 var r
                 try { r = JSON.parse(text) } catch (e) { r = { ok: false, erro: "resposta inválida do script" } }
                 if (!r.ok) { tok.mostrarAviso(r.erro, true); return }
-                if (executar.acao === "copiar")
-                    tok.mostrarAviso("«" + executar.nome + "» copiado. Some da área de transferência em " + r.limpa_em + " s.", false)
-                else {
+                if (executar.acao === "copiar") {
+                    // Fecha o painel e avisa só no canto (aviso temporário, fora da central)
+                    tok.fechar()
+                    var marca = Quickshell.shellDir.toString().replace("file://", "") + "/imagens/"
+                        + (executar.provedor === "gitlab" ? "gitlab" : "github") + ".svg"
+                    Quickshell.execDetached(["notify-send", "-a", "Tokens do git", "-i", marca,
+                        "-h", "boolean:transient:true", "-h", "boolean:x-icone:true", "-t", "6000",
+                        "«" + executar.nome + "» copiado", "Some da área de transferência em " + r.limpa_em + " s."])
+                } else {
                     tok.mostrarAviso("«" + executar.nome + "» apagado.", false)
                     tok.atualizar()
                 }
