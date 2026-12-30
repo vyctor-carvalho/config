@@ -30,9 +30,7 @@
 
 (defpoll song :interval "2s" "$HOME/.config/eww/bar/scripts/music_info --song")
 (defpoll song_artist :interval "2s" "$HOME/.config/eww/bar/scripts/music_info --artist")
-(defpoll current_status :interval "1s" :initial "0" "$HOME/.config/eww/bar/scripts/music_info --time")
-(defpoll song_status :interval "2s" "$HOME/.config/eww/bar/scripts/music_info --status")
-(defpoll cover_art :interval "2s" "$HOME/.config/eww/bar/scripts/music_info --cover")
+(defpoll pilula_musica :interval "1s" :initial '{"tocando":false,"tempo":""}' "$HOME/.config/eww/bar/scripts/music_info --pilula")
 
 (defpoll calendar_day :interval "1h" "date '+%d'")
 (defpoll calendar_month :interval "1h" "date '+%m'")
@@ -40,7 +38,6 @@
 
 (defvar vol_reveal false)
 (defvar br_reveal false)
-(defvar music_reveal false)
 (defvar wifi_rev false)
 
 (deflisten workspace "$HOME/.config/eww/bar/scripts/workspace")
@@ -130,13 +127,17 @@
     (workspaces)))
 
 (defwidget music []
-  (button :class "pill music_pill ${song_status == '' ? '' : 'paused'}"
+  ;; tocando/pausado vem em palavras (pilula_musica), não comparando ícones
+  (button :class "pill music_pill ${pilula_musica.tocando ? '' : 'paused'}"
           :visible {song != "Nenhuma música"}
-          :onclick "${scripts}/pop music"
+          :onclick "${scripts}/pop close; ${qs} musica toggle"
           :onrightclick "${scripts}/music_info --toggle"
           :tooltip "${song} — ${song_artist}  (clique: player · direito: play/pause)"
-    (label :text "${song_status == '' ? '' : '󰝛'}  ${song_artist == '' ? '' : song_artist + ' - '}${song}"
-           :limit-width 40 :show_truncated true)))
+    (box :space-evenly false :spacing 8
+      (label :class "music_icon" :text {pilula_musica.tocando ? "󰎆" : "󰏤"})
+      (label :text "${song_artist == '' ? '' : song_artist + ' - '}${song}"
+             :limit-width 34 :show_truncated true)
+      (label :class "music_tempo" :visible {pilula_musica.tempo != ""} :text {pilula_musica.tempo}))))
 
 (defwidget right []
   (box :space-evenly false :halign "end" :valign "center" :class "right_modules"
@@ -346,28 +347,6 @@
   :stacking "overlay"
   :geometry (geometry :x "12px" :y "6px" :width "280px" :anchor "top right")
   (audio))
-
-(defwidget music_pop []
-  (eventbox :onhoverlost "${eww} close music_win"
-    (box :class "popup music_pop" :space-evenly false :spacing 16
-      (box :class "music_cover_art" :style "background-image: url('${cover_art}');")
-      (box :orientation "v" :space-evenly false :spacing 8 :valign "center" :hexpand true
-        (label :halign "start" :class "music_title" :limit-width 26 :show_truncated true :text song)
-        (label :halign "start" :class "music_artist" :limit-width 30 :show_truncated true :text song_artist)
-        (box :spacing 18 :halign "center" :space-evenly false
-          (button :class "music_btn" :onclick "${scripts}/music_info --prev" "󰒮")
-          (button :class "music_btn music_btn_play" :onclick "${scripts}/music_info --toggle" song_status)
-          (button :class "music_btn" :onclick "${scripts}/music_info --next" "󰒭"))
-        (scale :class "music_bar" :min 0 :max 101 :value current_status
-               :onchange "${scripts}/music_info --seek {}")))))
-
-(defwindow music_win
-  :monitor 0
-  :namespace "eww-popup"
-  :stacking "overlay"
-  :focusable false
-  :geometry (geometry :x "0" :y "6px" :width "400px" :anchor "top center")
-  (music_pop))
 
 ;; ── Dock ──────────────────────────────────────
 ;; Apps fixados: edite ~/.config/eww/bar/dock_apps

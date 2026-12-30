@@ -140,6 +140,9 @@ $pill_bg: rgba($fundo, 0.92);
 .music_pill { padding: 0px 6px; }
 .music_pill label { font-size: 11px; color: $texto; }
 .music_pill.paused label { color: $apagado; }
+.music_pill .music_icon { color: $primaria; font-size: 13px; }
+.music_pill.paused .music_icon { color: $apagado; }
+.music_pill .music_tempo { color: $apagado; font-size: 10px; }
 .music_pill:hover { background-color: rgba($selecao, 0.95); }
 
 /* sliders da barra */
@@ -210,7 +213,7 @@ tooltip label {
 .audio_icon:hover { background-color: $hover; color: $primaria; }
 .audio_title { font-weight: bold; }
 .audio_pct   { color: $apagado; font-size: 12px; }
-.audio_bar trough, .music_bar trough {
+.audio_bar trough {
   min-height: 6px;
   margin: 8px 0px 0px 0px;
 }
@@ -241,25 +244,6 @@ calendar.highlight {
   font-weight: bold;
 }
 calendar:indeterminate { color: rgba(139, 102, 139, 0.6); }
-
-/* m-sica (popup) */
-.music_cover_art {
-  background-size: cover;
-  background-position: center;
-  min-width: 96px;
-  min-height: 96px;
-  border-radius: 12px;
-}
-.music_title  { color: $primaria; font-size: 15px; font-weight: bold; }
-.music_artist { color: $apagado; font-size: 12px; }
-.music_btn {
-  color: $secundaria;
-  font-size: 20px;
-  padding: 2px 6px;
-  border-radius: 10px;
-}
-.music_btn:hover { background-color: $hover; color: $primaria; }
-.music_btn_play { color: $primaria; font-size: 26px; }
 
 /* -- Dock ---------------------------------- */
 

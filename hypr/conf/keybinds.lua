@@ -56,11 +56,8 @@ bind(mod("CTRL + ALT + W"), hl.dsp.exec_cmd(wall .. " pick"), "Escolher wallpape
 bind(mod("SHIFT + W"), hl.dsp.exec_cmd(wall .. " next"), "Próximo wallpaper")
 bind(mod("CTRL + W"), hl.dsp.exec_cmd(wall .. " prev"), "Wallpaper anterior")
 bind(mod("ALT + W"), hl.dsp.exec_cmd(wall .. " random"), "Wallpaper aleatório")
-bind(
-	mod("M"),
-	hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"),
-	"Sair do Hyprland"
-)
+-- Música: o que está tocando, com controles pelo teclado (sair do Hyprland fica no SUPER + X)
+bind(mod("M"), hl.dsp.exec_cmd(p.qs .. " ipc call musica toggle"), "Música: tocar/pausar, anterior/próxima, avançar")
 
 -- =========================
 -- JANELAS

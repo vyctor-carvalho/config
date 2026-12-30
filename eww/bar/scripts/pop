@@ -1,12 +1,11 @@
 #!/usr/bin/env bash
 # Abre um popup da barra (fecha os outros). Se já estiver aberto, fecha (toggle).
 EWW="eww -c $HOME/.config/eww/bar"
-POPUPS=(system calendar music_win audio_ctl bright_win net_win bt_win)
+POPUPS=(system calendar audio_ctl bright_win net_win bt_win)
 
 case "$1" in
 	calendar) win=calendar ;;
 	system) win=system ;;
-	music) win=music_win ;;
 	audio) win=audio_ctl ;;
 	bright) win=bright_win ;;
 	net) win=net_win ;;
