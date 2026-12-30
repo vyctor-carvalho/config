@@ -25,7 +25,10 @@ Scope {
     property var popups: [] // as que estão aparecendo no canto agora
     property var chegada: ({}) // id da notificação -> "HH:mm" em que chegou
     readonly property var todas: servidor.trackedNotifications.values
-    readonly property var lista: todas.slice().reverse() // mais nova em cima
+    // Avisos temporários (hint transient, ex.: token copiado) só passam pelo canto:
+    // ficam fora da central e da contagem e são apagados quando somem da tela
+    readonly property var guardadas: todas.filter(function (n) { return !n.transient })
+    readonly property var lista: guardadas.slice().reverse() // mais nova em cima
     // Começam recolhidas; a seta (ou Espaço) expande e mostra imagem e botões
     property var expandidas: ({}) // id -> true
     property int sel: 0 // escolhida pelo teclado na central
@@ -70,6 +73,7 @@ Scope {
 
     function tirarPopup(n) {
         popups = popups.filter(function (p) { return p !== n })
+        if (n.transient) n.expire()
     }
     // Apaga o aviso mais recente da tela (e da central): atalho SUPER + BackSpace
     function descartar() {
@@ -111,10 +115,11 @@ Scope {
             if (raiz.doCelular(n))
                 raiz.ligarAoCelular(n)
             raiz.chegada[n.id] = Qt.formatTime(new Date(), "HH:mm")
-            if (raiz.centralAberta)
+            // Sem aviso na tela: o temporário não teria onde aparecer, então vai embora
+            if (raiz.centralAberta || (raiz.naoPerturbe && n.urgency !== NotificationUrgency.Critical)) {
+                if (n.transient) n.expire()
                 return
-            if (raiz.naoPerturbe && n.urgency !== NotificationUrgency.Critical)
-                return
+            }
             raiz.popups = [n].concat(raiz.popups).slice(0, 5)
         }
     }
@@ -124,11 +129,14 @@ Scope {
         function toggle(): void { raiz.centralAberta = !raiz.centralAberta }
         function limpar(): void { raiz.limpar() }
         function naoPerturbe(): void { raiz.naoPerturbe = !raiz.naoPerturbe }
-        function quantas(): int { return raiz.todas.length }
+        function quantas(): int { return raiz.guardadas.length }
         function descartar(): void { raiz.descartar() }
     }
 
-    onCentralAbertaChanged: if (centralAberta) { popups = []; sel = 0 }
+    onCentralAbertaChanged: if (centralAberta) {
+        popups.forEach(function (n) { if (n.transient) n.expire() })
+        popups = []; sel = 0
+    }
     onSelChanged: listaView.positionViewAtIndex(sel, ListView.Contain)
     onListaChanged: if (sel > lista.length - 1) sel = Math.max(0, lista.length - 1)
 
@@ -307,7 +315,7 @@ Scope {
             // Vazia
             Column {
                 anchors.centerIn: parent
-                visible: raiz.todas.length === 0
+                visible: raiz.guardadas.length === 0
                 spacing: 10
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter

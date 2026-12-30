@@ -18,7 +18,10 @@ Rectangle {
     signal alternar() // pediu para recolher/expandir (a seta)
 
     readonly property bool critica: notificacao && notificacao.urgency === NotificationUrgency.Critical
-    readonly property bool temImagem: notificacao && notificacao.image !== ""
+    // O notify-send -i <arquivo> chega como imagem, igual a uma foto (o print usa).
+    // Com o hint x-icone (ex.: aviso do token copiado) a imagem vai no quadradinho do ícone
+    readonly property bool imagemEhIcone: notificacao && notificacao.hints["x-icone"] === true
+    readonly property bool temImagem: notificacao && notificacao.image !== "" && !imagemEhIcone
     readonly property bool mostraImagem: temImagem && expandido
     // vale a pena a seta: tem imagem, botões ou texto que não cabe recolhido
     readonly property bool recolhivel: temImagem || repetidor.count > 0
@@ -28,6 +31,7 @@ Rectangle {
         // a imagem vai grande embaixo; o quadradinho fica com o ícone do app
         if (temImagem && !mostraImagem) return notificacao.image
         var ic = notificacao.appIcon
+        if (ic === "" && imagemEhIcone) return notificacao.image
         if (ic === "") return ""
         if (ic.startsWith("/") || ic.startsWith("file://")) return ic
         return Quickshell.iconPath(ic, true)
@@ -67,8 +71,10 @@ Rectangle {
         width: parent.width - 28
         spacing: 12
 
-        // Ícone (imagem do app ou sino)
+        // Ícone ou imagem do app: opcional, sem ela o texto ocupa o espaço
         Rectangle {
+            id: caixaIcone
+            visible: cartao.iconeApp !== "" && icone.status === Image.Ready
             width: 40
             height: 40
             radius: 12
@@ -80,20 +86,11 @@ Rectangle {
                 source: cartao.iconeApp
                 sourceSize: Qt.size(64, 64)
                 fillMode: Image.PreserveAspectFit
-                visible: status === Image.Ready
-            }
-            Text {
-                anchors.centerIn: parent
-                visible: icone.status !== Image.Ready
-                text: String.fromCodePoint(0xF009A)
-                color: Tema.primaria
-                font.family: Tema.icones
-                font.pixelSize: 20
             }
         }
 
         Column {
-            width: parent.width - 52
+            width: parent.width - (caixaIcone.visible ? 52 : 0)
             spacing: 3
 
             Item {
