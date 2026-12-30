@@ -18,6 +18,7 @@ Scope {
     id: raiz
 
     property bool centralAberta: false
+    property bool mouseEntrou: false // fecha ao tirar o mouse só se ele chegou a entrar
     property bool naoPerturbe: false
     // 0 = central na tela, 1 = escondida (animado ao abrir/fechar)
     property real fora: centralAberta ? 0 : 1
@@ -134,6 +135,7 @@ Scope {
     }
 
     onCentralAbertaChanged: if (centralAberta) {
+        mouseEntrou = false
         popups.forEach(function (n) { if (n.transient) n.expire() })
         popups = []; sel = 0
     }
@@ -220,6 +222,17 @@ Scope {
             border.width: 1
             border.color: Tema.alfa(Tema.primaria, 0.35)
             focus: raiz.centralAberta
+
+            // Saiu com o mouse: fecha depois de um tempinho (voltar a tempo cancela).
+            // Só depois de o mouse ter entrado: aberto pelo teclado, não fecha sozinho
+            HoverHandler {
+                onHoveredChanged: {
+                    if (hovered) { raiz.mouseEntrou = true; fecharAoSair.stop() }
+                    else if (raiz.mouseEntrou && raiz.centralAberta) fecharAoSair.restart()
+                }
+            }
+            Timer { id: fecharAoSair; interval: 500; onTriggered: raiz.centralAberta = false }
+
             Keys.onPressed: function (e) {
                 if (!raiz.centralAberta) { e.accepted = true; return } // saindo da tela
                 var shift = e.modifiers & Qt.ShiftModifier

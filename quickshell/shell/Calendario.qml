@@ -20,6 +20,7 @@ Scope {
     id: cal
 
     property bool aberto: false
+    property bool mouseEntrou: false // fecha ao tirar o mouse só se ele chegou a entrar
     property date selecionado: new Date()
     property int mes: selecionado.getMonth()
     property int ano: selecionado.getFullYear()
@@ -42,6 +43,7 @@ Scope {
     }
 
     function abrir() {
+        mouseEntrou = false
         aberto = true
         atualizar()
     }
@@ -159,6 +161,16 @@ Scope {
             border.width: 1
             border.color: Tema.alfa(Tema.primaria, 0.35)
             focus: cal.aberto
+
+            // Saiu com o mouse: fecha depois de um tempinho (voltar a tempo cancela).
+            // Só depois de o mouse ter entrado: aberto pelo teclado, não fecha sozinho
+            HoverHandler {
+                onHoveredChanged: {
+                    if (hovered) { cal.mouseEntrou = true; fecharAoSair.stop() }
+                    else if (cal.mouseEntrou && cal.aberto) fecharAoSair.restart()
+                }
+            }
+            Timer { id: fecharAoSair; interval: 500; onTriggered: cal.aberto = false }
 
             Keys.onPressed: function (e) {
                 if (e.key === Qt.Key_Escape) cal.aberto = false
