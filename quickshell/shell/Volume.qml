@@ -2,7 +2,7 @@
 // (VolumeConteudo.qml) num painel no canto, com alto-falante, microfone e brilho.
 // Fecha com Esc/q, novo clique ou ao tirar o mouse. O mesmo conteúdo está no
 // menu central (SUPER + Espaço).
-//   quickshell -c shell ipc call volume toggle | abrir | brilho
+//   quickshell -c shell ipc call volume toggle | abrir | microfone | brilho
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -25,6 +25,7 @@ Painel {
         function toggle(): void { painel.aberto ? painel.fechar() : painel.abrirEm(0) }
         function abrir(): void { painel.abrirEm(0) }
         function fechar(): void { painel.fechar() }
+        function microfone(): void { painel.abrirEm(1) }
         function brilho(): void { painel.abrirEm(2) }
     }
 

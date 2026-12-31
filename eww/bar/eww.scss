@@ -42,7 +42,8 @@ $pill_bg: rgba($fundo, 0.92);
   margin: 1px 2px 2px 2px;
 }
 
-.left_pill   { margin-left: 4px; padding: 0px 4px; }
+.left_modules { margin-left: 2px; }
+.left_pill   { padding: 0px 4px; }
 .center_pill { padding: 0px; }
 .right_modules { margin-right: 2px; }
 
@@ -134,6 +135,18 @@ $pill_bg: rgba($fundo, 0.92);
 .stat.warning label { color: $aviso; }
 .stat.critical label { color: $critico; }
 .right_modules button:hover .stat { background-color: rgba($selecao, 0.95); }
+/* grupos (volume - mic - brilho, bateria - cpu - memoria): uma pilula so */
+.grupo { padding: 0px 3px; }
+.parte { border-radius: 3px; }
+.parte_box { padding: 0px 3px; }
+.parte_box label { font-size: 12px; color: $texto; }
+.parte_box.wide { min-width: 39px; }
+.parte_box.muted label { color: $apagado; }
+.parte_box.warning label { color: $aviso; }
+.parte_box.critical label { color: $critico; }
+.parte:hover { background-color: $hover; }
+button.grupo:hover { background-color: rgba($selecao, 0.95); }
+.traco { color: $texto; opacity: 0.3; margin: 0px 2px; }
 /* botao de energia (abre o menu do quickshell): so o icone */
 .stat.power { padding: 0px 4px 0px 8px; }
 .stat.power .stat_icon { color: $primaria; font-size: 14px; }

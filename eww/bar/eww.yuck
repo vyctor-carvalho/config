@@ -12,6 +12,7 @@
 (defpoll notif_count :interval "3s" :initial "0" "quickshell -c shell ipc call notificacoes quantas 2>/dev/null || echo 0")
 (defvar qs "quickshell -c shell ipc call")
 (defpoll volume_percent :interval "2s" :initial "50" "wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{print int($2 * 100)}'")
+(defpoll mic :interval "3s" :initial "100" "wpctl get-volume @DEFAULT_AUDIO_SOURCE@ | awk '{ if ($3 ~ /MUTED/) print \"mute\"; else print int($2 * 100) }'")
 (defpoll volume_muted :interval "2s" :initial "false" "wpctl get-volume @DEFAULT_AUDIO_SINK@ | grep -q MUTED && echo true || echo false")
 (deflisten cel :initial '{"on":false,"bat":-1,"n":0,"novo":""}' "$HOME/.config/eww/bar/scripts/celular escutar")
 (defpoll tray_count :interval "3s" :initial "0" "busctl --user get-property org.kde.StatusNotifierWatcher /StatusNotifierWatcher org.kde.StatusNotifierWatcher RegisteredStatusNotifierItems 2>/dev/null | awk '{print $2+0}'")
@@ -49,6 +50,15 @@
 
 (defwidget sep []
   (label :class "separ" :text "|"))
+
+;; dentro de um grupo: "ícone valor" sem pílula própria, separados por traco
+(defwidget parte [icon val ?cls]
+  (box :class "parte_box ${cls}" :space-evenly false :spacing 5
+    (label :class "stat_icon" :text icon)
+    (label :class "stat_val" :text val)))
+
+(defwidget traco []
+  (label :class "traco" :text "-"))
 
 ;; pílula "ícone valor"
 (defwidget stat [icon val ?cls ?tip]
@@ -103,22 +113,24 @@
           :tooltip "menu central: música, Wi-Fi, Bluetooth, volume, sistema, áreas... (SUPER + Espaço)"
     (label :text "󰨝")))
 
+;; esquerda em três pílulas: |data| |app aberto| |{bandeja} {celular} git | menu|
+;; (bandeja e celular só aparecem quando há o que mostrar)
 (defwidget left []
-  (box :space-evenly false :halign "start" :valign "center" :class "pill left_pill"
-    (clock_module)
-    (sep)
-    (gittokens)
-    (sep)
-    (box :visible {cel.on} :space-evenly false
-      (phone)
-      (sep))
-    ;; bandeja + separador só aparecem quando algum app tem ícone na bandeja
-    (box :visible {tray_count > 0} :space-evenly false
-      (systray :class "tray" :icon-size 11 :spacing 5 :prepend-new true)
-      (sep))
-    (windowpill)
-    (sep)
-    (menubtn)))
+  (box :space-evenly false :halign "start" :valign "center" :class "left_modules"
+    (box :class "pill left_pill" :space-evenly false
+      (clock_module))
+    (box :class "pill left_pill" :space-evenly false
+      (windowpill))
+    (box :class "pill left_pill" :space-evenly false
+      (box :visible {tray_count > 0} :space-evenly false
+        (systray :class "tray" :icon-size 11 :spacing 5 :prepend-new true)
+        (sep))
+      (box :visible {cel.on} :space-evenly false
+        (phone)
+        (sep))
+      (gittokens)
+      (sep)
+      (menubtn))))
 
 (defwidget center []
   (box :space-evenly false :halign "center" :valign "center" :class "pill center_pill"
@@ -140,34 +152,46 @@
 (defwidget right []
   (box :space-evenly false :halign "end" :valign "center" :class "right_modules"
     (music)
-    (eventbox :onscroll "${scripts}/brightness $([ {} = up ] && echo up || echo down) 5"
-      (button :onclick "${qs} volume brilho"
-        (stat :icon {brightness_percent < 34 ? "󰃞" : brightness_percent < 67 ? "󰃟" : "󰃠"}
-              :val "${brightness_percent}%" :tip "brilho (clique: volume e brilho · scroll: ajusta)")))
-    (button :onclick "${qs} bluetooth toggle" :onrightclick "${scripts}/bluetooth --toggle"
-      (stat :icon {bt == "off" ? "󰂲" : bt == "on" ? "󰂯" : "󰂱"}
-            :val {bt == "off" || bt == "on" ? bt : bt}
-            :cls {bt == "off" ? "muted" : ""}
-            :tip "bluetooth (clique: dispositivos · direito: liga/desliga)"))
     (button :onclick "${qs} wifi toggle"
       (stat :icon {net == "off" ? "󰤮" : net == "eth" ? "󰈀" : net < 20 ? "󰤯" : net < 40 ? "󰤟" : net < 60 ? "󰤢" : net < 80 ? "󰤥" : "󰤨"}
             :val {net == "off" || net == "eth" ? net : "${net}%"}
             :cls {net == "off" ? "muted" : ""}
             :tip "${ESSID_WLAN == '' ? 'desconectado' : ESSID_WLAN} (clique: redes)"))
-    (eventbox :onscroll "[ {} = up ] && wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+ || wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"
-      (button :onclick "${qs} volume toggle" :onrightclick "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
-        (stat :icon {volume_muted ? "󰖁" : volume_percent < 34 ? "󰕿" : volume_percent < 67 ? "󰖀" : "󰕾"}
-              :val {volume_muted ? "mute" : "${volume_percent}%"} :cls {volume_muted ? "muted" : ""}
-              :tip "volume (clique: volume, microfone e brilho · direito: mudo · scroll: ajusta)")))
-    (button :onclick "${qs} sistema toggle"
-      (stat :icon "󰍛" :val "${mem_live}%" :cls "wide" :tip "memória"))
-    (button :onclick "${qs} sistema toggle"
-      (stat :icon "󰻠" :val "${cpu}%" :cls "wide" :tip "cpu"))
-    (button :onclick "${qs} sistema toggle"
-      (stat :icon {battery_status == "Charging" ? "󰂄" : battery >= 90 ? "󰁹" : battery >= 70 ? "󰂀" : battery >= 50 ? "󰁾" : battery >= 30 ? "󰁼" : battery >= 10 ? "󰁺" : "󰂎"}
-            :val "${battery}%"
-            :cls {battery <= 10 && battery_status != "Charging" ? "critical" : battery <= 20 ? "warning" : ""}
-            :tip "bateria · ${battery_status}"))
+    (button :onclick "${qs} bluetooth toggle" :onrightclick "${scripts}/bluetooth --toggle"
+      (stat :icon {bt == "off" ? "󰂲" : bt == "on" ? "󰂯" : "󰂱"}
+            :val {bt == "off" || bt == "on" ? bt : bt}
+            :cls {bt == "off" ? "muted" : ""}
+            :tip "bluetooth (clique: dispositivos · direito: liga/desliga)"))
+    ;; volume - microfone - brilho: um item só (abre o painel de volume na parte clicada;
+    ;; direito muta, scroll ajusta)
+    (box :class "pill grupo" :space-evenly false
+      (eventbox :onscroll "[ {} = up ] && wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+ || wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"
+        (button :class "parte" :onclick "${qs} volume toggle" :onrightclick "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+                :tooltip "volume (clique: volume, microfone e brilho · direito: mudo · scroll: ajusta)"
+          (parte :icon {volume_muted ? "󰖁" : volume_percent < 34 ? "󰕿" : volume_percent < 67 ? "󰖀" : "󰕾"}
+                 :val {volume_muted ? "mute" : "${volume_percent}%"} :cls {volume_muted ? "muted" : ""})))
+      (traco)
+      (eventbox :onscroll "[ {} = up ] && wpctl set-volume -l 1 @DEFAULT_AUDIO_SOURCE@ 5%+ || wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 5%-"
+        (button :class "parte" :onclick "${qs} volume microfone" :onrightclick "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"
+                :tooltip "microfone (clique: volume, microfone e brilho · direito: mudo · scroll: ajusta)"
+          (parte :icon {mic == "mute" ? "󰍭" : "󰍬"}
+                 :val {mic == "mute" ? "mute" : "${mic}%"} :cls {mic == "mute" ? "muted" : ""})))
+      (traco)
+      (eventbox :onscroll "${scripts}/brightness $([ {} = up ] && echo up || echo down) 5"
+        (button :class "parte" :onclick "${qs} volume brilho"
+                :tooltip "brilho (clique: volume, microfone e brilho · scroll: ajusta)"
+          (parte :icon {brightness_percent < 34 ? "󰃞" : brightness_percent < 67 ? "󰃟" : "󰃠"} :val "${brightness_percent}%"))))
+    ;; bateria - cpu - memória: um item só (os três abrem o painel do sistema)
+    (button :class "pill grupo" :onclick "${qs} sistema toggle"
+            :tooltip "bateria · ${battery_status} · cpu · memória (clique: sistema e btop)"
+      (box :space-evenly false
+        (parte :icon {battery_status == "Charging" ? "󰂄" : battery >= 90 ? "󰁹" : battery >= 70 ? "󰂀" : battery >= 50 ? "󰁾" : battery >= 30 ? "󰁼" : battery >= 10 ? "󰁺" : "󰂎"}
+               :val "${battery}%"
+               :cls {battery <= 10 && battery_status != "Charging" ? "critical" : battery <= 20 ? "warning" : ""})
+        (traco)
+        (parte :icon "󰻠" :val "${cpu}%" :cls "wide")
+        (traco)
+        (parte :icon "󰍛" :val "${mem_live}%" :cls "wide")))
     ;; notificações (clique: central · direito: não perturbe) e menu de energia (quickshell)
     (button :onclick "${qs} notificacoes toggle" :onrightclick "${qs} notificacoes naoPerturbe"
       (stat :icon {notif_count > 0 ? "󰂚" : "󰂜"} :val {notif_count > 0 ? notif_count : ""}
