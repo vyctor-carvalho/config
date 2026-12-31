@@ -15,7 +15,7 @@ Scope {
     property bool mouseEntrou: false
     property string nome: "qs-painel"
     property int largura: 380
-    property int margemTopo: 6
+    property int margemTopo: 3
     property int margemDireita: 12
     property bool esquerda: false   // ancora à esquerda (margemDireita vira margem esquerda)
     property int margem: 18          // espaço entre a borda e o conteúdo

@@ -416,7 +416,21 @@ Scope {
     // O texto vai sempre para a busca (como no rofi): para voltar, clique em outro bloco
     property string abaLancador: "apps"
     Component { id: cLancador; LancadorConteudo { abaInicial: central.abaLancador; ativo: true; onPediuFechar: central.fechar() } }
-    Component { id: cTemas; TemasConteudo { ativo: true; onAplicou: central.fechar() } }
+    // Aplicar um tema regera o Tema.qml e recarrega o shell: o menu volta aberto
+    // no bloco do tema (como no wallpaper, que não fecha)
+    Component { id: cTemas; TemasConteudo { ativo: true; onAplicou: { guardado.voltar = true; guardado.sel = central.sel } } }
+    PersistentProperties {
+        id: guardado
+        reloadableId: "central"
+        property bool voltar: false
+        property int sel: 0
+        onLoaded: if (voltar) {
+            voltar = false
+            central.abrir()
+            central.sel = sel
+            central.levantado = sel
+        }
+    }
     Component { id: cWallpapers; WallpapersConteudo { ativo: true; onAtivoChanged: if (!ativo) central.lerResumos() } }
     Component {
         id: cEnergia

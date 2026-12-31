@@ -409,7 +409,7 @@ Scope {
     PanelWindow {
         visible: tok.aberto || tok.saida < 1
         anchors { top: true; left: true }
-        margins { top: 6; left: 90 }
+        margins { top: 3; left: 90 }
         implicitWidth: 432 // múltiplo de 4: inteiro na escala 1.25, sem cortar a borda direita
         implicitHeight: conteudo.implicitHeight + 36
         exclusiveZone: 0

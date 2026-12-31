@@ -144,7 +144,7 @@ Scope {
     PanelWindow {
         visible: raiz.popups.length > 0
         anchors { top: true; right: true }
-        margins { top: 12; right: 12 }
+        margins { top: 6; right: 12 }
         implicitWidth: 380
         implicitHeight: Math.max(1, coluna.implicitHeight)
         exclusiveZone: 0
@@ -200,7 +200,7 @@ Scope {
     PanelWindow {
         visible: raiz.centralAberta || raiz.fora < 1
         anchors { top: true; bottom: true; right: true }
-        margins { top: 12; bottom: 12; right: 12 }
+        margins { top: 3; bottom: 12; right: 12 }
         implicitWidth: 400
         exclusiveZone: 0
         color: "transparent"

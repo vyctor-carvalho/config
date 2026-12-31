@@ -71,7 +71,7 @@ Scope {
     PanelWindow {
         visible: cel.aberto || cel.saida < 1
         anchors { top: true; left: true }
-        margins { top: 6; left: 120 }
+        margins { top: 3; left: 120 }
         implicitWidth: 380
         implicitHeight: conteudo.implicitHeight + 36
         exclusiveZone: 0
