@@ -25,6 +25,12 @@ Scope {
     signal abriu()
 
     function abrir() { mouseEntrou = false; aberto = true; abriu() }
+    // Só um painel por vez; posição abaixo do item da barra (Paineis.qml)
+    onAbertoChanged: aberto ? Paineis.abriu(nome) : Paineis.fechou(nome)
+    Connections {
+        target: Paineis
+        function onAbertoChanged() { if (p.aberto && Paineis.aberto !== p.nome) p.fechar() }
+    }
     function fechar() { aberto = false }
     function alternar() { aberto ? fechar() : abrir() }
 
@@ -33,8 +39,14 @@ Scope {
 
     PanelWindow {
         visible: p.aberto || p.saida < 1
-        anchors { top: true; right: !p.esquerda; left: p.esquerda }
-        margins { top: p.margemTopo; right: p.esquerda ? 0 : p.margemDireita; left: p.esquerda ? p.margemDireita : 0 }
+        id: janelaPainel
+        anchors { top: true; left: true }
+        readonly property int tela: screen ? screen.width : 0
+        margins {
+            top: p.margemTopo
+            left: Paineis.posicao(p.nome, p.largura, janelaPainel.tela,
+                                   p.esquerda ? p.margemDireita : janelaPainel.tela - p.largura - p.margemDireita)
+        }
         implicitWidth: p.largura
         implicitHeight: caixa.implicitHeight
         exclusiveZone: 0

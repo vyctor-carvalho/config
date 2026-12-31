@@ -156,6 +156,20 @@ Scope {
         return Quickshell.iconPath(e ? e.icon : classe, true)
     }
 
+    // ── Posição dos painéis ─────────────────────────────────────────────
+    // Itens que abrem um painel; ao abrir um, Paineis pede o centro de cada um
+    property var alvos: []
+    function registrar(item) { alvos.push(item) }
+    Connections {
+        target: Paineis
+        function onPedirCentros() {
+            barra.alvos = barra.alvos.filter(function (a) { return a && a.painel })
+            barra.alvos.forEach(function (a) {
+                if (a.visible) Paineis.definirCentro(a.painel, a.mapToItem(null, a.width / 2, 0).x)
+            })
+        }
+    }
+
     // ── Dica (tooltip) ───────────────────────────────────────────────────
     // Presa na janela da barra numa posição calculada (não no item: no Quickshell
     // 0.3, soltar o item da âncora derruba o shell inteiro)
@@ -187,6 +201,8 @@ Scope {
     // Botão da barra: fundo no hover, dica, clique esquerdo/direito/meio e roda
     component Botao: Item {
         id: bt
+        property string painel: "" // painel que este item abre (posição em Paineis.qml)
+        Component.onCompleted: if (painel) barra.registrar(bt)
         property string dica: ""
         property bool destaque: true        // fundo rosado no hover
         property alias hover: toque.containsMouse
@@ -254,6 +270,9 @@ Scope {
     }
 
     component Pilula: Rectangle {
+        id: pl
+        property string painel: ""
+        Component.onCompleted: if (painel) barra.registrar(pl)
         default property alias dentro: linha.data
         property real folga: 2
         implicitWidth: linha.implicitWidth + folga * 2
@@ -335,6 +354,7 @@ Scope {
                 folga: 2
                 Botao {
                     folga: 4
+                    painel: "qs-calendario"
                     dica: barra.br.toString(barra.agora, "dddd, d 'de' MMMM 'de' yyyy")
                     onClique: barra.ipc("calendario", "toggle")
                     Text {
@@ -434,6 +454,7 @@ Scope {
                     height: parent.height
                     Botao {
                         id: btCel
+                        painel: "qs-celular"
                         folga: 4
                         readonly property bool carregando: barra.cel.carregando === true
                         readonly property bool fraca: barra.cel.bat >= 0 && barra.cel.bat <= 15 && !carregando
@@ -530,6 +551,7 @@ Scope {
                 }
 
                 Botao {
+                    painel: "qs-tokens"
                     dica: "tokens de acesso do git (GitHub e GitLab)"
                     onClique: barra.ipc("tokens", "toggle")
                     Text {
@@ -604,6 +626,7 @@ Scope {
         // Música: encostada no resto da direita, encolhe para não cobrir as áreas
         Pilula {
                 id: pilMusica
+                painel: "qs-musica"
                 anchors.right: direita.left
                 anchors.rightMargin: 4
                 y: 3
@@ -661,6 +684,7 @@ Scope {
                 folga: 1
                 Botao {
                     id: btWifi
+                    painel: "qs-wifi"
                     folga: 5
                     readonly property string r: barra.rede
                     readonly property int s: parseInt(r) || 0
@@ -681,6 +705,7 @@ Scope {
                 folga: 1
                 Botao {
                     folga: 5
+                    painel: "qs-bluetooth"
                     dica: "bluetooth (clique: dispositivos · direito: liga/desliga)"
                     onClique: barra.ipc("bluetooth", "toggle")
                     onDireito: if (barra.adaptador) barra.adaptador.enabled = !barra.adaptador.enabled
@@ -694,6 +719,7 @@ Scope {
 
             // Volume - microfone - brilho (clique: painel naquela parte · direito: mudo · roda: ajusta)
             Pilula {
+                painel: "qs-volume"
                 folga: 3
                 Botao {
                     folga: 3
@@ -736,6 +762,7 @@ Scope {
 
             // Bateria - CPU - memória (clique: sistema e btop)
             Pilula {
+                painel: "qs-sistema"
                 folga: 3
                 Botao {
                     folga: 3

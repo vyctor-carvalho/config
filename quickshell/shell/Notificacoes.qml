@@ -17,6 +17,10 @@ Scope {
     id: raiz
 
     property bool centralAberta: false
+    Connections {
+        target: Paineis
+        function onAbertoChanged() { if (raiz.centralAberta && Paineis.aberto !== "qs-notificacoes") raiz.centralAberta = false }
+    }
     property bool mouseEntrou: false // fecha ao tirar o mouse só se ele chegou a entrar
     property bool naoPerturbe: false
     // 0 = central na tela, 1 = escondida (animado ao abrir/fechar)
@@ -134,10 +138,11 @@ Scope {
     }
 
     onCentralAbertaChanged: if (centralAberta) {
+        Paineis.abriu("qs-notificacoes")
         mouseEntrou = false
         popups.forEach(function (n) { if (n.transient) n.expire() })
         popups = []; sel = 0
-    }
+    } else Paineis.fechou("qs-notificacoes")
     onListaChanged: if (sel > lista.length - 1) sel = Math.max(0, lista.length - 1)
 
     // ── Avisos no canto ──────────────────────────────────────────────────

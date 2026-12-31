@@ -51,6 +51,11 @@ Scope {
     })
     readonly property var permissoes: ({ leitura: "Leitura", escrita: "Escrita", ambos: "Leitura e escrita" })
 
+    onAbertoChanged: aberto ? Paineis.abriu("qs-tokens") : Paineis.fechou("qs-tokens")
+    Connections {
+        target: Paineis
+        function onAbertoChanged() { if (tok.aberto && Paineis.aberto !== "qs-tokens") tok.fechar() }
+    }
     function abrir() {
         aberto = true
         modo = "lista"
@@ -408,8 +413,9 @@ Scope {
 
     PanelWindow {
         visible: tok.aberto || tok.saida < 1
+        id: janelaTok
         anchors { top: true; left: true }
-        margins { top: 3; left: 90 }
+        margins { top: 3; left: Paineis.posicao("qs-tokens", 432, janelaTok.screen ? janelaTok.screen.width : 0, 90) }
         implicitWidth: 432 // múltiplo de 4: inteiro na escala 1.25, sem cortar a borda direita
         implicitHeight: conteudo.implicitHeight + 36
         exclusiveZone: 0

@@ -26,6 +26,11 @@ Scope {
         { nome: "Desligar", icone: 0xF0425, cmd: "systemctl poweroff" }
     ]
 
+    onAbertoChanged: aberto ? Paineis.abriu("qs-energia") : Paineis.fechou("qs-energia")
+    Connections {
+        target: Paineis
+        function onAbertoChanged() { if (menu.aberto && Paineis.aberto !== "qs-energia") menu.fechar() }
+    }
     function abrir() {
         lerWallpaper.running = true
         atual = 0

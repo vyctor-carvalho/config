@@ -45,6 +45,11 @@ Scope {
 
     function abrir() { levantado = -1; aberto = true; lerWifi(); lerResumos() }
     function fechar() { aberto = false }
+    onAbertoChanged: aberto ? Paineis.abriu("qs-menu") : Paineis.fechou("qs-menu")
+    Connections {
+        target: Paineis
+        function onAbertoChanged() { if (central.aberto && Paineis.aberto !== "qs-menu") central.fechar() }
+    }
     function abrirEm(id) {
         var i = blocos.findIndex(function (b) { return b.id === id })
         if (i < 0) i = 0

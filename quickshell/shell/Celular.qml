@@ -21,6 +21,11 @@ Scope {
     readonly property string script: Quickshell.env("HOME") + "/.config/eww/bar/scripts/celular"
     readonly property var notifs: (dados.notifs || []).filter(function (n) { return !cel.sumidas[n.id] })
 
+    onAbertoChanged: aberto ? Paineis.abriu("qs-celular") : Paineis.fechou("qs-celular")
+    Connections {
+        target: Paineis
+        function onAbertoChanged() { if (cel.aberto && Paineis.aberto !== "qs-celular") cel.aberto = false }
+    }
     function abrir() {
         aberto = true
         atualizar()
@@ -70,8 +75,9 @@ Scope {
 
     PanelWindow {
         visible: cel.aberto || cel.saida < 1
+        id: janelaCel
         anchors { top: true; left: true }
-        margins { top: 3; left: 120 }
+        margins { top: 3; left: Paineis.posicao("qs-celular", 380, janelaCel.screen ? janelaCel.screen.width : 0, 120) }
         implicitWidth: 380
         implicitHeight: conteudo.implicitHeight + 36
         exclusiveZone: 0
