@@ -7,6 +7,7 @@
 //   Wallpapers.qml   seletor de wallpaper com prévia na tela (SUPER + W)
 //   Musica.qml       o que está tocando, controles pelo teclado (SUPER + M ou pílula de música)
 //   Wifi.qml         Wi-Fi: rede conectada, redes por perto e senha (ícone de rede na barra)
+//   Bluetooth.qml    dispositivos pareados e por perto, conectar e parear (ícone de bluetooth na barra)
 //   Celular.qml      painel do celular pelo KDE Connect (pílula do celular na barra)
 //   Monitores.qml    monitor principal e lado do outro monitor (SUPER + SHIFT + M)
 //   Tokens.qml       tokens de acesso do GitHub/GitLab no chaveiro (ícone do git na barra)
@@ -26,6 +27,7 @@ ShellRoot {
     Lancador {}
     Celular {}
     Wifi {}
+    Bluetooth {}
     Musica {}
     Monitores {}
     Tokens {}

@@ -42,7 +42,6 @@
 (deflisten cpu :initial "0" "$HOME/.config/eww/bar/scripts/cpu")
 (defpoll bt :interval "10s" :initial "off" "$HOME/.config/eww/bar/scripts/bluetooth")
 (defpoll net :interval "5s" :initial "off" "$HOME/.config/eww/bar/scripts/netsig")
-(defpoll bt_names :interval "10s" :initial "" "$HOME/.config/eww/bar/scripts/bluetooth --names")
 (defpoll pill_clock :interval "5s" "date '+%H:%M - %a, %d'")
 (defpoll mem_live :interval "3s" :initial "0" "$HOME/.config/eww/bar/scripts/memory")
 
@@ -141,11 +140,11 @@
       (button :onclick "${scripts}/pop bright"
         (stat :icon {brightness_percent < 34 ? "󰃞" : brightness_percent < 67 ? "󰃟" : "󰃠"}
               :val "${brightness_percent}%" :tip "brilho (clique: ajustar · scroll: ajusta)")))
-    (button :onclick "${scripts}/pop bt" :onrightclick "${scripts}/bluetooth --toggle"
+    (button :onclick "${scripts}/pop close; ${qs} bluetooth toggle" :onrightclick "${scripts}/bluetooth --toggle"
       (stat :icon {bt == "off" ? "󰂲" : bt == "on" ? "󰂯" : "󰂱"}
             :val {bt == "off" || bt == "on" ? bt : bt}
             :cls {bt == "off" ? "muted" : ""}
-            :tip "bluetooth (clique: detalhes · direito: liga/desliga)"))
+            :tip "bluetooth (clique: dispositivos · direito: liga/desliga)"))
     (button :onclick "${scripts}/pop close; ${qs} wifi toggle"
       (stat :icon {net == "off" ? "󰤮" : net == "eth" ? "󰈀" : net < 20 ? "󰤯" : net < 40 ? "󰤟" : net < 60 ? "󰤢" : net < 80 ? "󰤥" : "󰤨"}
             :val {net == "off" || net == "eth" ? net : "${net}%"}
@@ -259,31 +258,6 @@
   (bright_pop))
 
 ;; rede
-;; bluetooth
-(defwidget bt_pop []
-  (eventbox :onhoverlost "${eww} close bt_win"
-    (box :class "popup audio_win" :orientation "v" :space-evenly false :spacing 12
-      (box :space-evenly false :spacing 12
-        (button :class "audio_icon ${bt == 'off' ? 'muted' : ''}"
-                :onclick "${scripts}/bluetooth --toggle; ${eww} update bt=${bt == 'off' ? 'on' : 'off'}"
-                :tooltip "liga/desliga bluetooth"
-                {bt == "off" ? "󰂲" : bt == "on" ? "󰂯" : "󰂱"})
-        (box :orientation "v" :space-evenly false :valign "center" :hexpand true
-          (label :class "audio_title" :halign "start" :text "bluetooth")
-          (label :class "audio_pct" :halign "start" :limit-width 30 :show_truncated true
-                 :text {bt == "off" ? "desligado" : bt_names == "" ? "ligado · nada conectado" : bt_names})))
-      (box :space-evenly true :spacing 6
-        (button :class "pop_btn" :onclick "${scripts}/bluetooth --toggle; ${eww} update bt=${bt == 'off' ? 'on' : 'off'}"
-                {bt == "off" ? "󰂯  ligar" : "󰂲  desligar"})
-        (button :class "pop_btn" :onclick "${scripts}/pop close; blueman-manager &" "󰒓  dispositivos")))))
-
-(defwindow bt_win
-  :monitor 0
-  :namespace "eww-popup"
-  :stacking "overlay"
-  :geometry (geometry :x "12px" :y "6px" :width "280px" :anchor "top right")
-  (bt_pop))
-
 (defwidget audio []
   (eventbox :onhoverlost "${eww} close audio_ctl"
     (box :class "popup audio_win" :orientation "v" :space-evenly false :spacing 10
