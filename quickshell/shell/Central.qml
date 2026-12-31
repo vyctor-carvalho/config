@@ -26,7 +26,7 @@ Scope {
     property int sel: 0
     property int levantado: -1 // índice do bloco levantado; -1 = só a grade
 
-    // Grade de 4 colunas × 3 linhas; larg = largura do bloco levantado
+    // Grade de 4 colunas × 4 linhas; larg = largura do bloco levantado
     readonly property var blocos: [
         { id: "musica",       nome: "Música",        icone: 0xf075a, c: 0, r: 0, cs: 2, rs: 1, larg: 470 },
         { id: "calendario",   nome: "Calendário",    icone: 0xf00ed, c: 2, r: 0, cs: 1, rs: 2, larg: 760 },
@@ -36,10 +36,13 @@ Scope {
         { id: "volume",       nome: "Volume",        icone: 0xf057e, c: 0, r: 2, cs: 1, rs: 1, larg: 380 },
         { id: "sistema",      nome: "Sistema",       icone: 0xf0ee0, c: 1, r: 2, cs: 1, rs: 1, larg: 420 },
         { id: "areas",        nome: "Áreas",         icone: 0xf0570, c: 2, r: 2, cs: 1, rs: 1, larg: 760 },
-        { id: "energia",      nome: "Energia",       icone: 0xf0425, c: 3, r: 2, cs: 1, rs: 1, larg: 380 }
+        { id: "energia",      nome: "Energia",       icone: 0xf0425, c: 3, r: 2, cs: 1, rs: 1, larg: 380 },
+        { id: "apps",         nome: "Apps",          icone: 0xf003b, c: 0, r: 3, cs: 2, rs: 1, larg: 660 },
+        { id: "temas",        nome: "Tema",          icone: 0xf03d8, c: 2, r: 3, cs: 1, rs: 1, larg: 900 },
+        { id: "wallpapers",   nome: "Wallpaper",     icone: 0xf02e9, c: 3, r: 3, cs: 1, rs: 1, larg: 760 }
     ]
 
-    function abrir() { levantado = -1; aberto = true; lerWifi() }
+    function abrir() { levantado = -1; aberto = true; lerWifi(); lerResumos() }
     function fechar() { aberto = false }
     function abrirEm(id) {
         var i = blocos.findIndex(function (b) { return b.id === id })
@@ -60,11 +63,11 @@ Scope {
     function retangulo(i, lev) {
         var b = blocos[i]
         if (lev < 0) {
-            var cw = (largura - 2 * pad - 3 * gap) / 4, ch = (altura - 2 * pad - 2 * gap) / 3
+            var cw = (largura - 2 * pad - 3 * gap) / 4, ch = (altura - 2 * pad - 3 * gap) / 4
             return { x: pad + b.c * (cw + gap), y: pad + b.r * (ch + gap),
                      w: b.cs * cw + (b.cs - 1) * gap, h: b.rs * ch + (b.rs - 1) * gap }
         }
-        var lw = Math.min(blocos[lev].larg, largura - 2 * pad - gap - 150)
+        var lw = Math.min(blocos[lev].larg, largura - 2 * pad - 2 * gap - 2 * 150)
         if (i === lev) return { x: pad, y: pad, w: lw, h: altura - 2 * pad }
         // Os outros, pequenos, numa grade à direita (na mesma ordem)
         var k = i < lev ? i : i - 1
@@ -102,6 +105,42 @@ Scope {
         stdout: StdioCollector { onStreamFinished: { try { central.wifi = JSON.parse(text) } catch (e) { } } }
     }
     Timer { running: central.aberto; interval: 5000; repeat: true; onTriggered: central.lerWifi() }
+
+    // Apps mais usados (contagens do lançador), tema e wallpaper atuais
+    readonly property string home: Quickshell.env("HOME")
+    property var usos: ({})
+    property var temaAtual: null
+    property string wallAtual: ""
+    readonly property var appsTopo: {
+        var u = usos
+        return DesktopEntries.applications.values.filter(function (e) { return !e.noDisplay && (u[e.id] || 0) > 0 })
+            .sort(function (a, b) { return (u[b.id] || 0) - (u[a.id] || 0) }).slice(0, 8)
+    }
+    function lerResumos() { procUsos.running = true; procTema.running = true; procWall.running = true }
+    Process {
+        id: procUsos
+        command: ["cat", central.home + "/.local/state/quickshell/lancador.json"]
+        stdout: StdioCollector { onStreamFinished: { try { central.usos = JSON.parse(text) } catch (e) { } } }
+    }
+    Process {
+        id: procTema
+        command: [Quickshell.shellDir.toString().replace("file://", "") + "/scripts/temas"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try { central.temaAtual = JSON.parse(text).filter(function (t) { return t.atual })[0] || null } catch (e) { }
+            }
+        }
+    }
+    Process {
+        id: procWall
+        command: ["sh", "-c", "awww query 2>/dev/null | sed -n 's/.*image: //p' | head -1"]
+        stdout: StdioCollector { onStreamFinished: central.wallAtual = text.trim() }
+    }
+    function iconeApp(nome) {
+        if (!nome) return Quickshell.iconPath("application-x-executable", true)
+        if (nome.startsWith("/")) return "file://" + nome
+        return Quickshell.iconPath(nome, true) || Quickshell.iconPath("application-x-executable", true)
+    }
 
     readonly property var players: Mpris.players.values
     readonly property var player: {
@@ -164,7 +203,7 @@ Scope {
             border.color: Tema.alfa(Tema.primaria, 0.35)
             Component.onCompleted: {
                 central.largura = Qt.binding(function () { return Math.min(1120, janela.width - 48) })
-                central.altura = Qt.binding(function () { return Math.min(640, janela.height - 60) })
+                central.altura = Qt.binding(function () { return Math.min(720, janela.height - 60) })
             }
 
             // Clique no fundo do menu: volta para a grade
@@ -277,7 +316,9 @@ Scope {
                                     anchors.topMargin: 8
                                     width: parent.width
                                     height: parent.height - titulo.height - 8
-                                    active: !bloco.alto
+                                    // Pequeno demais (ao lado do levantado): só o título
+                                    active: !bloco.alto && height >= 28
+                                    clip: true
                                     sourceComponent: {
                                         switch (bloco.b.id) {
                                         case "musica": return miniMusica
@@ -289,6 +330,9 @@ Scope {
                                         case "sistema": return miniSistema
                                         case "areas": return miniAreas
                                         case "energia": return miniEnergia
+                                        case "apps": return miniApps
+                                        case "temas": return miniTemas
+                                        case "wallpapers": return miniWallpapers
                                         }
                                         return null
                                     }
@@ -299,7 +343,7 @@ Scope {
                             Loader {
                                 id: completo
                                 anchors.fill: parent
-                                anchors.margins: bloco.b.id === "calendario" ? 0 : 18
+                                anchors.margins: bloco.b.id === "calendario" || bloco.b.id === "temas" ? 0 : 18
                                 active: bloco.alto
                                 focus: true
                                 opacity: bloco.alto ? 1 : 0
@@ -315,6 +359,9 @@ Scope {
                                     case "sistema": return cSistema
                                     case "areas": return cAreas
                                     case "energia": return cEnergia
+                                    case "apps": return cApps
+                                    case "temas": return cTemas
+                                    case "wallpapers": return cWallpapers
                                     }
                                     return null
                                 }
@@ -358,6 +405,9 @@ Scope {
     Component { id: cVolume; VolumeConteudo { ativo: true } }
     Component { id: cSistema; SistemaConteudo { ativo: true; onAbriuBtop: central.fechar() } }
     Component { id: cAreas; AreasConteudo { ativo: true; onFoi: central.fechar() } }
+    Component { id: cApps; AppsConteudo { ativo: true; onAbriu: central.fechar() } }
+    Component { id: cTemas; TemasConteudo { ativo: true; onAplicou: central.fechar() } }
+    Component { id: cWallpapers; WallpapersConteudo { ativo: true; onAtivoChanged: if (!ativo) central.lerResumos() } }
     Component {
         id: cEnergia
         Item {
@@ -874,6 +924,119 @@ Scope {
                 width: me.lado; height: me.alt
                 icone: 0xf0425; texto: "Mais…"
                 onClicked: { central.fechar(); central.energia.abrir() }
+            }
+        }
+    }
+
+    Component {
+        id: miniApps
+        Item {
+            id: mapps
+            // Barra de pesquisa (o clique levanta o bloco, já pesquisando)
+            Rectangle {
+                id: barraMini
+                width: parent.width
+                height: 32
+                radius: 11
+                color: Tema.alfa(Tema.texto, 0.06)
+                border.width: 1
+                border.color: Tema.alfa(Tema.borda, 0.9)
+                Text {
+                    x: 12
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: String.fromCodePoint(0xf0349) + "   Pesquisar apps"
+                    color: Tema.apagado
+                    font.family: Tema.icones
+                    font.pixelSize: 12
+                }
+            }
+            // Os mais usados: clique abre direto
+            Row {
+                anchors.top: barraMini.bottom
+                anchors.topMargin: 10
+                spacing: 6
+                visible: mapps.height >= 80
+                Repeater {
+                    model: central.appsTopo.slice(0, Math.max(0, Math.floor((mapps.width + 6) / 58)))
+                    Rectangle {
+                        id: appMini
+                        required property var modelData
+                        width: 52; height: Math.min(52, mapps.height - 42); radius: 12
+                        color: toqueApp.containsMouse ? Tema.alfa(Tema.primaria, 0.2) : Tema.alfa(Tema.texto, 0.05)
+                        Image {
+                            anchors.centerIn: parent
+                            width: 30; height: 30
+                            sourceSize: Qt.size(60, 60)
+                            source: central.iconeApp(appMini.modelData.icon)
+                            asynchronous: true
+                        }
+                        MouseArea {
+                            id: toqueApp
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                var e = appMini.modelData
+                                if (e.runInTerminal) Quickshell.execDetached(["ghostty", "-e"].concat(e.command))
+                                else e.execute()
+                                central.fechar()
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Component {
+        id: miniTemas
+        Column {
+            id: mt
+            readonly property var t: central.temaAtual
+            spacing: 8
+            Text {
+                width: parent.width
+                text: mt.t ? mt.t.nome : "…"
+                color: Tema.texto; font.family: Tema.fonte; font.pixelSize: 14; font.weight: Font.Bold
+                elide: Text.ElideRight
+            }
+            // Amostra das cores do tema atual
+            Rectangle {
+                visible: mt.height >= 60
+                width: parent.width
+                height: Math.min(40, mt.height - 30)
+                radius: 10
+                color: mt.t ? (mt.t.cores.fundo || Tema.fundo) : Tema.fundo
+                border.width: 1
+                border.color: Tema.alfa(Tema.texto, 0.12)
+                Row {
+                    anchors.centerIn: parent
+                    spacing: 5
+                    Repeater {
+                        model: ["primaria", "secundaria", "terciaria", "texto", "apagado"]
+                        Rectangle {
+                            required property string modelData
+                            width: (mt.width - 40) / 5; height: 12; radius: 4
+                            color: mt.t && mt.t.cores[modelData] ? mt.t.cores[modelData] : "transparent"
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Component {
+        id: miniWallpapers
+        Rectangle {
+            radius: 12
+            color: Tema.alfa(Tema.superficie, 0.9)
+            clip: true
+            Image {
+                anchors.fill: parent
+                source: central.wallAtual ? "file://" + central.wallAtual : ""
+                sourceSize.width: 400
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true
             }
         }
     }
