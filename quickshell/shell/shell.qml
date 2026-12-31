@@ -1,4 +1,5 @@
 // Quickshell principal do Hyprland (iniciado em hypr/conf/autostart.lua):
+//   Dock.qml         dock que aparece ao encostar o mouse embaixo (apps em dock_apps)
 //   Barra.qml        barra do topo: data, janela, áreas, música, rede, volume, sistema... (SUPER + B oculta)
 //   Central.qml      menu central com tudo da barra em blocos (SUPER + Espaço ou botão na barra)
 //   Osd.qml          aviso de volume e brilho
@@ -28,6 +29,7 @@ ShellRoot {
     Energia { id: energia }
     Notificacoes { id: notificacoes }
     Barra { notificacoes: notificacoes }
+    Dock {}
     Central { notificacoes: notificacoes; energia: energia }
     Calendario {}
     Wallpapers {}

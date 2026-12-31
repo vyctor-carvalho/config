@@ -1,10 +1,10 @@
-// Barra do topo (no lugar da barra do eww), em pílulas:
+// Barra do topo, em pílulas:
 //   esquerda   |data| |janela em foco| |{bandeja} {celular} git - menu|
 //   meio       áreas de trabalho em kanji (+ extensão, especial aberto, escondidas)
 //   direita    |música| |wifi| |bluetooth| |volume - mic - brilho| |bat - cpu - ram| |notificações| |energia|
 // Cada item abre o seu painel (Wifi.qml, Volume.qml, Sistema.qml...); botão direito
 // e roda do mouse fazem o atalho de cada um (mudo, play/pause, liga/desliga...).
-// A dock continua no eww (eww/bar/scripts/dock).
+// A dock fica no Dock.qml.
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -22,7 +22,7 @@ Scope {
     required property var notificacoes
 
     readonly property string home: Quickshell.env("HOME")
-    readonly property string scripts: home + "/.config/eww/bar/scripts"
+    readonly property string scripts: home + "/.config/quickshell/shell/scripts"
     readonly property string fonte: "JetBrainsMono Nerd Font Propo"
 
     function ipc(alvo, funcao) {
@@ -51,7 +51,7 @@ Scope {
     }
     Process {
         id: lerEssid
-        command: [barra.scripts + "/wifi", "--ESSID"]
+        command: [barra.scripts + "/netsig", "--essid"]
         stdout: StdioCollector { onStreamFinished: barra.essid = text.trim() }
     }
     Timer {

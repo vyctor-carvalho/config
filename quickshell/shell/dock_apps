@@ -1,4 +1,4 @@
-# Apps fixados na dock (ordem = ordem na dock)
+# Apps fixados na dock (quickshell/shell/Dock.qml; ordem = ordem na dock)
 # classe da janela (hyprctl clients) | comando para abrir | nome (tooltip) | ícone (opcional, nome do tema)
 com.mitchellh.ghostty | ghostty | Ghostty | com.mitchellh.ghostty
 firefox | firefox | Firefox | firefox

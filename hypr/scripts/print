@@ -14,8 +14,8 @@ pasta="$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Imagens")/Capturas de 
 mkdir -p "$pasta"
 arquivo="$pasta/Captura de tela $(date '+%Y-%m-%d %H-%M-%S').png"
 
-# cores do tema atual para a seleção (eww/bar/_tema.scss, gerado pelo `tema`)
-cor() { sed -n "s/^\$$1: *\(#[0-9A-Fa-f]\{6\}\).*/\1/p" "$HOME/.config/eww/bar/_tema.scss" 2>/dev/null | head -1; }
+# cores do tema atual para a seleção (temas/atual.sh, gerado pelo `tema`)
+cor() { ( . "$HOME/.config/temas/atual.sh" 2>/dev/null; eval "printf %s \"\${$1-}\"" ); }
 primaria="$(cor primaria)"; primaria="${primaria:-#FF79C6}"
 fundo="$(cor fundo)"; fundo="${fundo:-#16121D}"
 

@@ -2,7 +2,7 @@
 """Celular pelo KDE Connect (D-Bus), para a pílula da barra e o painel do Quickshell.
 
   celular estado          JSON com bateria, sinal e notificações (uma vez)
-  celular escutar         uma linha JSON a cada mudança (deflisten da barra);
+  celular escutar         uma linha JSON a cada mudança (Barra.qml);
                           "novo" traz a notificação que acabou de chegar, por 7 s
   celular tocar           faz o celular tocar alto (mesmo no silencioso)
   celular ping            manda um ping para o celular

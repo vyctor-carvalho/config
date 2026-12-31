@@ -2,7 +2,7 @@
 # dock-click focus|new CLASSE
 # focus: foca a janela (clicar de novo alterna entre as janelas do app); se não houver, abre.
 # new:   abre uma nova instância.
-APPS="$HOME/.config/eww/bar/dock_apps"
+APPS="$HOME/.config/quickshell/shell/dock_apps"
 mode="$1"; cls="$2"
 
 launch() {

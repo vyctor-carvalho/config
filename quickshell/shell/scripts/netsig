@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# --sig: sinal do wifi (número) ou "eth"/"off" · --radio: on/off · --ip: IP local
+# sem argumento: sinal do wifi (número) ou "eth"/"off" · --radio: on/off · --ip: IP local
+# --essid: nome da rede Wi-Fi conectada (vazio se nenhuma) · usado pela Barra.qml
 case "$1" in
+	--essid) nmcli -t -f IN-USE,SSID dev wifi 2>/dev/null | awk -F: '$1=="*"{print $2; exit}' ;;
 	--radio) [ "$(nmcli radio wifi 2>/dev/null)" = enabled ] && echo on || echo off ;;
 	--ip) ip -4 -o addr show scope global 2>/dev/null | awk '{print $4; exit}' | cut -d/ -f1 ;;
 	*)

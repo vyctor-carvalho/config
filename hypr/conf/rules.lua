@@ -56,17 +56,11 @@ hl.window_rule({
 	move = "monitor_w-660 monitor_h-380",
 })
 
--- Barra (Quickshell) e dock (eww): blur atrás, respeitando os cantos arredondados
+-- Barra e dock (Quickshell): blur atrás, respeitando os cantos arredondados
 hl.layer_rule({
-	name = "eww-blur",
-	match = { namespace = "^(eww-dock|qs-barra)$" },
+	name = "qs-blur",
+	match = { namespace = "^qs-(barra|dock)$" },
 	blur = true,
 	ignore_alpha = 0.3,
 })
 
--- Dock: sobe deslizando de baixo ao aparecer e desce ao sumir
-hl.layer_rule({
-	name = "eww-dock-slide",
-	match = { namespace = "^eww-dock$" },
-	animation = "slide bottom",
-})

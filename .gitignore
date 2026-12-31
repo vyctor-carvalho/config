@@ -72,7 +72,6 @@ gpgui/
 waybar/
 nwg-dock/
 eugh/
-eww/*/.git/
 nvim/.cache/
 
 # Apps que guardam estado/credenciais, não configuração
@@ -96,7 +95,6 @@ lazygit/config.yml
 cava/config
 hypr/tema.lua
 rofi/tema.rasi
-eww/bar/_tema.scss
 btop/themes/
 temas/atual.sh
 hypr/tema-hyprlock.conf

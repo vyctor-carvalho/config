@@ -199,7 +199,6 @@ in
     btop
     ripgrep
     # waybar
-    eww
     awww
     rofi
     # Notificações: quickshell/shell/Notificacoes.qml (o dunst disputaria o D-Bus com ele)
@@ -216,9 +215,9 @@ in
     gcc
     gnumake
     starship
-    playerctl # usado pela barra eww (música)
+    playerctl # teclas de mídia (hypr/conf/keybinds.lua)
     hypridle # tela parada: bloqueia e desliga (hypr/hypridle.conf)
-    quickshell # bloqueio (quickshell/lock), OSD, energia e notificações (quickshell/shell)
+    quickshell # bloqueio (quickshell/lock), barra, dock, painéis, OSD e notificações (quickshell/shell)
     libnotify # notify-send, usado pelo hypr/scripts/wallpaper
     wl-clipboard # wl-copy/wl-paste: o tmux copia para o clipboard (tmux/tmux.conf)
     grim # print da tela (hypr/scripts/print)

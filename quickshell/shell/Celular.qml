@@ -1,6 +1,6 @@
 // Painel do celular (clique na pílula do celular na barra): bateria, sinal,
 // ações rápidas e as notificações que estão no celular agora.
-// Dados e ações pelo eww/bar/scripts/celular (KDE Connect por D-Bus).
+// Dados e ações pelo scripts/celular (KDE Connect por D-Bus).
 //
 //   t  fazer tocar    c  mandar a área de transferência    a  abrir arquivos
 //   p  ping           r  atualizar    Esc  fechar
@@ -18,7 +18,7 @@ Scope {
     property string aviso: "" // texto curto depois de uma ação ("tocando…")
     property var sumidas: ({}) // notificações dispensadas, até o celular confirmar
 
-    readonly property string script: Quickshell.env("HOME") + "/.config/eww/bar/scripts/celular"
+    readonly property string script: Quickshell.env("HOME") + "/.config/quickshell/shell/scripts/celular"
     readonly property var notifs: (dados.notifs || []).filter(function (n) { return !cel.sumidas[n.id] })
 
     onAbertoChanged: aberto ? Paineis.abriu("qs-celular") : Paineis.fechou("qs-celular")

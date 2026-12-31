@@ -30,7 +30,6 @@ declare -A destinos=(
   [hypr.lua]=hypr/tema.lua
   [hyprlock.conf]=hypr/tema-hyprlock.conf
   [rofi.rasi]=rofi/tema.rasi
-  [eww.scss]=eww/bar/_tema.scss
   [btop.theme]=btop/themes/tema.theme
   [quickshell.qml]=quickshell/shell/Tema.qml
   [cores.sh]=temas/atual.sh
@@ -102,7 +101,6 @@ if [ -n "$versao" ] && [ "$(printf '%s\n' 1.2 "$versao" | sort -V | head -n1)" =
 fi
 pkill -USR1 -u "$UID" -x cava 2>/dev/null || true
 [ -n "${HYPRLAND_INSTANCE_SIGNATURE-}" ] && hyprctl reload >/dev/null 2>&1 || true
-eww -c "$config/eww/bar" ping >/dev/null 2>&1 && eww -c "$config/eww/bar" reload >/dev/null 2>&1 || true
 [ -n "$regerar" ] && exit 0
 for soquete in "${XDG_RUNTIME_DIR:-/run/user/$UID}"/nvim.*; do
   [ -S "$soquete" ] || continue

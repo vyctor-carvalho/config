@@ -3,7 +3,7 @@
 //   h/l ←/→  escolher a barra     k/j ↑/↓  aumenta/diminui 5% (Shift: 1%)
 //   m ou Espaço  muda/desmuta     0-9  vai direto para 0%…90%
 // Mouse: arrastar ou rolar na barra; clique no ícone muta.
-// Áudio direto do PipeWire; brilho pelo eww/bar/scripts/brightness (logind).
+// Áudio direto do PipeWire; brilho pelo scripts/brightness (logind).
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -25,7 +25,7 @@ Item {
     property string luz: ""      // /sys/class/backlight/<dispositivo>
     property int brilho: -1      // 0-100; -1 = sem tela com brilho ajustável
     property int brilhoMax: 1
-    readonly property string scriptBrilho: Quickshell.env("HOME") + "/.config/eww/bar/scripts/brightness"
+    readonly property string scriptBrilho: Quickshell.env("HOME") + "/.config/quickshell/shell/scripts/brightness"
     Process {
         running: true
         command: ["sh", "-c", "ls -d /sys/class/backlight/* 2>/dev/null | head -1"]

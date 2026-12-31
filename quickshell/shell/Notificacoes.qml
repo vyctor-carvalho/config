@@ -87,7 +87,7 @@ Scope {
     // Avisos que vieram do celular (KDE Connect): apagar aqui apaga lá também.
     // Só quando você apaga (Dismissed); quando o próprio celular tira a
     // notificação, o KDE Connect fecha o aviso aqui com outro motivo.
-    readonly property string celular: Quickshell.env("HOME") + "/.config/eww/bar/scripts/celular"
+    readonly property string celular: Quickshell.env("HOME") + "/.config/quickshell/shell/scripts/celular"
     function doCelular(n) {
         return /kde ?connect/i.test(n.appName || "") || /kdeconnect/i.test(n.desktopEntry || "")
     }

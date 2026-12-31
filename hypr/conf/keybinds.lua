@@ -142,7 +142,7 @@ bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SI
 bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), "Mutar som", hw)
 bind("XF86AudioMicMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), "Mutar microfone", hw)
 -- Depois de mudar, mostra o aviso de brilho do quickshell (o de volume é automático)
-local brilho = p.ebar .. "/scripts/brightness"
+local brilho = p.qscripts .. "/brightness"
 local osdBrilho = " && " .. p.qs .. " ipc call osd brilho $(" .. brilho .. " get)"
 bind("XF86MonBrightnessUp", hl.dsp.exec_cmd(brilho .. " up 5" .. osdBrilho), "Aumentar brilho", { locked = true, repeating = true })
 bind("XF86MonBrightnessDown", hl.dsp.exec_cmd(brilho .. " down 5" .. osdBrilho), "Diminuir brilho", { locked = true, repeating = true })
