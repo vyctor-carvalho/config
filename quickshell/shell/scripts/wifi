@@ -1,0 +1,177 @@
+#!/usr/bin/env python3
+"""Wi-Fi pelo NetworkManager (nmcli), para o painel Wifi.qml.
+
+  wifi estado              JSON: radio, rede conectada (sinal, IP) e redes por perto
+  wifi escanear            procura redes de novo (leva alguns segundos)
+  wifi conectar SSID       conecta; senha (se precisar) pela entrada padrão
+  wifi desconectar         desconecta a rede atual
+  wifi esquecer SSID       apaga a rede salva
+  wifi radio on|off        liga ou desliga o Wi-Fi
+
+Respostas das ações: {"ok": true} ou {"ok": false, "erro": "...", "senha": bool}
+("senha": true quando a rede pediu uma senha que não veio ou estava errada).
+"""
+import json
+import os
+import subprocess
+import sys
+import tempfile
+
+
+def nmcli(*args, entrada=None, tempo=30):
+    try:
+        r = subprocess.run(["nmcli", *args], input=entrada, capture_output=True, text=True,
+                           timeout=tempo, env={**os.environ, "LC_ALL": "C"})
+        return r.returncode, r.stdout, r.stderr.strip()
+    except FileNotFoundError:
+        return 127, "", "nmcli não encontrado"
+    except subprocess.TimeoutExpired:
+        return 124, "", "o NetworkManager demorou demais para responder"
+
+
+def campos(linha):
+    """Divide uma linha do nmcli -t (":" separa, "\\:" é dois-pontos de verdade)."""
+    partes, atual, i = [], "", 0
+    while i < len(linha):
+        c = linha[i]
+        if c == "\\" and i + 1 < len(linha):
+            atual += linha[i + 1]
+            i += 2
+            continue
+        if c == ":":
+            partes.append(atual)
+            atual = ""
+        else:
+            atual += c
+        i += 1
+    partes.append(atual)
+    return partes
+
+
+def responder(dados, codigo=0):
+    print(json.dumps(dados, ensure_ascii=False))
+    sys.exit(codigo)
+
+
+def dispositivo():
+    _, saida, _ = nmcli("-t", "-f", "DEVICE,TYPE,STATE,CONNECTION", "dev")
+    for linha in saida.splitlines():
+        d = campos(linha)
+        if len(d) >= 4 and d[1] == "wifi":
+            return d[0], d[2], d[3]
+    return "", "", ""
+
+
+def salvas():
+    _, saida, _ = nmcli("-t", "-f", "NAME,TYPE", "con", "show")
+    return {c[0] for c in map(campos, saida.splitlines()) if len(c) >= 2 and c[1] == "802-11-wireless"}
+
+
+def estado():
+    _, radio, _ = nmcli("radio", "wifi")
+    disp, situacao, conexao = dispositivo()
+    conhecidas = salvas()
+    _, saida, _ = nmcli("-t", "-f", "IN-USE,SSID,SIGNAL,SECURITY,FREQ", "dev", "wifi", "list", "--rescan", "no")
+    redes = {}
+    for linha in saida.splitlines():
+        c = campos(linha)
+        if len(c) < 5 or not c[1]:
+            continue  # rede oculta (sem nome)
+        ssid = c[1]
+        rede = {"ssid": ssid, "sinal": int(c[2] or 0), "segura": c[3] not in ("", "--"),
+                "ativa": c[0] == "*", "salva": ssid in conhecidas,
+                "banda": "5 GHz" if c[4].startswith("5") else "2,4 GHz"}
+        # Mesmo nome em mais de um ponto de acesso: fica o ativo ou o de sinal melhor
+        antiga = redes.get(ssid)
+        if not antiga or rede["ativa"] or (not antiga["ativa"] and rede["sinal"] > antiga["sinal"]):
+            redes[ssid] = rede
+    lista = sorted(redes.values(), key=lambda r: (not r["ativa"], -r["sinal"]))
+    atual = next((r for r in lista if r["ativa"]), None)
+    ip = ""
+    if disp and situacao == "connected":
+        _, saida, _ = nmcli("-t", "-f", "IP4.ADDRESS", "dev", "show", disp)
+        for linha in saida.splitlines():
+            c = campos(linha)
+            if len(c) >= 2 and c[1]:
+                ip = c[1].split("/")[0]
+                break
+    responder({
+        "radio": radio.strip() == "enabled",
+        "dispositivo": disp,
+        "conectando": situacao.startswith("connecting"),
+        "conectada": {"ssid": atual["ssid"] if atual else conexao, "sinal": atual["sinal"] if atual else 0,
+                      "banda": atual["banda"] if atual else "", "ip": ip} if situacao == "connected" else None,
+        "redes": lista,
+    })
+
+
+def conectar(ssid):
+    senha = sys.stdin.read().strip() if not sys.stdin.isatty() else ""
+    if ssid in salvas() and not senha:
+        codigo, _, erro = nmcli("con", "up", "id", ssid, tempo=60)
+        if codigo == 0:
+            responder({"ok": True})
+        # Salva mas a senha mudou: pede de novo; outro motivo (fora de alcance...) só avisa
+        if "Secrets were required" in erro:
+            responder({"ok": False, "senha": True, "erro": "A rede recusou a senha salva."}, 1)
+        responder({"ok": False, "senha": False, "erro": erro or "Não deu para conectar."}, 1)
+    if senha:
+        # Para conectar, a senha vai por um arquivo só nosso (0600), não pela linha de comando
+        fd, caminho = tempfile.mkstemp(dir=os.environ.get("XDG_RUNTIME_DIR"), prefix="wifi-")
+        try:
+            with os.fdopen(fd, "w") as f:
+                f.write(f"802-11-wireless-security.psk:{senha}\n")
+            if ssid in salvas():
+                nmcli("con", "modify", "id", ssid, "wifi-sec.key-mgmt", "wpa-psk")
+            else:
+                nmcli("con", "add", "type", "wifi", "con-name", ssid, "ssid", ssid,
+                      "wifi-sec.key-mgmt", "wpa-psk")
+            codigo, _, erro = nmcli("con", "up", "id", ssid, "passwd-file", caminho, tempo=60)
+        finally:
+            os.unlink(caminho)
+        if codigo == 0:
+            # Guarda a senha na conexão para as próximas vezes (o nmcli não lê de arquivo
+            # aqui: ela aparece por um instante na linha de comando dele)
+            nmcli("con", "modify", "id", ssid, "wifi-sec.psk", senha)
+            responder({"ok": True})
+        responder({"ok": False, "senha": True, "erro": "Senha errada ou a rede não respondeu."}, 1)
+    codigo, _, erro = nmcli("dev", "wifi", "connect", ssid, tempo=60)
+    if codigo == 0:
+        responder({"ok": True})
+    pediu = "Secrets were required" in erro or "password" in erro.lower()
+    if pediu:
+        nmcli("con", "delete", "id", ssid)  # tentativa sem senha não fica salva
+    responder({"ok": False, "senha": pediu, "erro": "Precisa da senha." if pediu else (erro or "Não deu para conectar.")}, 1)
+
+
+def acao(codigo_erro):
+    codigo, erro = codigo_erro
+    responder({"ok": True} if codigo == 0 else {"ok": False, "erro": erro or "falhou"}, 0 if codigo == 0 else 1)
+
+
+def main():
+    cmd, args = (sys.argv[1] if len(sys.argv) > 1 else "estado"), sys.argv[2:]
+    if cmd == "estado":
+        estado()
+    elif cmd == "escanear":
+        c, _, e = nmcli("dev", "wifi", "rescan", tempo=20)
+        acao((c, e))
+    elif cmd == "conectar" and args:
+        conectar(args[0])
+    elif cmd == "desconectar":
+        disp = dispositivo()[0]
+        c, _, e = nmcli("dev", "disconnect", disp) if disp else (1, "", "sem Wi-Fi")
+        acao((c, e))
+    elif cmd == "esquecer" and args:
+        c, _, e = nmcli("con", "delete", "id", args[0])
+        acao((c, e))
+    elif cmd == "radio" and args and args[0] in ("on", "off"):
+        c, _, e = nmcli("radio", "wifi", args[0])
+        acao((c, e))
+    else:
+        print(__doc__, file=sys.stderr)
+        sys.exit(2)
+
+
+if __name__ == "__main__":
+    main()

@@ -24,9 +24,7 @@
 (defpoll memory_total_mb :interval "10m" :initial "8000" "$HOME/.config/eww/bar/scripts/mem-ad total")
 (defpoll memory_free_mb :interval "1m" :initial "6000" "$HOME/.config/eww/bar/scripts/mem-ad free")
 
-(defpoll COL_WLAN :interval "30s" "$HOME/.config/eww/bar/scripts/wifi --COL")
 (defpoll ESSID_WLAN :interval "30s" "$HOME/.config/eww/bar/scripts/wifi --ESSID")
-(defpoll WLAN_ICON :interval "30s" "$HOME/.config/eww/bar/scripts/wifi --ICON")
 
 (defpoll song :interval "2s" "$HOME/.config/eww/bar/scripts/music_info --song")
 (defpoll song_artist :interval "2s" "$HOME/.config/eww/bar/scripts/music_info --artist")
@@ -38,15 +36,12 @@
 
 (defvar vol_reveal false)
 (defvar br_reveal false)
-(defvar wifi_rev false)
 
 (deflisten workspace "$HOME/.config/eww/bar/scripts/workspace")
 (deflisten win :initial '{"top":"Desktop","bottom":""}' "$HOME/.config/eww/bar/scripts/window_pill")
 (deflisten cpu :initial "0" "$HOME/.config/eww/bar/scripts/cpu")
 (defpoll bt :interval "10s" :initial "off" "$HOME/.config/eww/bar/scripts/bluetooth")
 (defpoll net :interval "5s" :initial "off" "$HOME/.config/eww/bar/scripts/netsig")
-(defpoll wifi_radio :interval "10s" :initial "on" "$HOME/.config/eww/bar/scripts/netsig --radio")
-(defpoll net_ip :interval "30s" :initial "" "$HOME/.config/eww/bar/scripts/netsig --ip")
 (defpoll bt_names :interval "10s" :initial "" "$HOME/.config/eww/bar/scripts/bluetooth --names")
 (defpoll pill_clock :interval "5s" "date '+%H:%M - %a, %d'")
 (defpoll mem_live :interval "3s" :initial "0" "$HOME/.config/eww/bar/scripts/memory")
@@ -151,11 +146,11 @@
             :val {bt == "off" || bt == "on" ? bt : bt}
             :cls {bt == "off" ? "muted" : ""}
             :tip "bluetooth (clique: detalhes · direito: liga/desliga)"))
-    (button :onclick "${scripts}/pop net"
+    (button :onclick "${scripts}/pop close; ${qs} wifi toggle"
       (stat :icon {net == "off" ? "󰤮" : net == "eth" ? "󰈀" : net < 20 ? "󰤯" : net < 40 ? "󰤟" : net < 60 ? "󰤢" : net < 80 ? "󰤥" : "󰤨"}
             :val {net == "off" || net == "eth" ? net : "${net}%"}
             :cls {net == "off" ? "muted" : ""}
-            :tip "${ESSID_WLAN == '' ? 'desconectado' : ESSID_WLAN}"))
+            :tip "${ESSID_WLAN == '' ? 'desconectado' : ESSID_WLAN} (clique: redes)"))
     (eventbox :onscroll "[ {} = up ] && wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+ || wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"
       (button :onclick "${scripts}/pop audio" :onrightclick "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
         (stat :icon {volume_muted ? "󰖁" : volume_percent < 34 ? "󰕿" : volume_percent < 67 ? "󰖀" : "󰕾"}
@@ -264,31 +259,6 @@
   (bright_pop))
 
 ;; rede
-(defwidget net_pop []
-  (eventbox :onhoverlost "${eww} close net_win"
-    (box :class "popup audio_win" :orientation "v" :space-evenly false :spacing 12
-      (box :space-evenly false :spacing 12
-        (button :class "audio_icon ${wifi_radio == 'on' ? '' : 'muted'}"
-                :onclick "nmcli radio wifi ${wifi_radio == 'on' ? 'off' : 'on'}; ${eww} update wifi_radio=${wifi_radio == 'on' ? 'off' : 'on'}"
-                :tooltip "liga/desliga wifi"
-                {net == "off" ? "󰤮" : net == "eth" ? "󰈀" : "󰤨"})
-        (box :orientation "v" :space-evenly false :valign "center" :hexpand true
-          (label :class "audio_title" :halign "start" :limit-width 24 :show_truncated true
-                 :text {ESSID_WLAN != "" ? ESSID_WLAN : net == "eth" ? "cabo" : "desconectado"})
-          (label :class "audio_pct" :halign "start"
-                 :text {net == "off" ? "wifi ${wifi_radio}" : net == "eth" ? net_ip : "sinal ${net}%  ·  ${net_ip}"})))
-      (box :space-evenly true :spacing 6
-        (button :class "pop_btn" :onclick "nmcli radio wifi ${wifi_radio == 'on' ? 'off' : 'on'}; ${eww} update wifi_radio=${wifi_radio == 'on' ? 'off' : 'on'}"
-                {wifi_radio == "on" ? "󰖪  desligar" : "󰖩  ligar"})
-        (button :class "pop_btn" :onclick "${scripts}/pop close; ghostty --title=nmtui -e nmtui &" "󰒓  redes")))))
-
-(defwindow net_win
-  :monitor 0
-  :namespace "eww-popup"
-  :stacking "overlay"
-  :geometry (geometry :x "12px" :y "6px" :width "280px" :anchor "top right")
-  (net_pop))
-
 ;; bluetooth
 (defwidget bt_pop []
   (eventbox :onhoverlost "${eww} close bt_win"
