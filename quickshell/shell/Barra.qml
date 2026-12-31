@@ -210,6 +210,7 @@ Scope {
         property real folga: 5
         property real recuo: 0
         property color corFundo: destaque && toque.containsMouse ? Tema.alfa(Tema.primaria, 0.16) : "transparent"
+        property color corBorda: "transparent"
         signal clique()
         signal direito()
         signal meio()
@@ -222,6 +223,8 @@ Scope {
             anchors.leftMargin: bt.recuo > 0 ? 1 : 0; anchors.rightMargin: bt.recuo > 0 ? 1 : 0
             radius: bt.recuo > 0 ? 2 : 3
             color: bt.corFundo
+            border.width: bt.corBorda.a > 0 ? 1 : 0
+            border.color: bt.corBorda
         }
         Item {
             id: corpo
@@ -294,20 +297,26 @@ Scope {
     }
 
     // Botão de área de trabalho: ativo invertido
+    // estilo "especial": fundo e texto na cor principal (área especial aberta, SUPER + S)
+    // estilo "contorno": só a borda na cor principal (janelas escondidas, SUPER + D)
     component Area: Botao {
         id: ar
         property string texto: ""
         property bool ativa: false
+        property string estilo: ""
         folga: 5
         recuo: 2
-        corFundo: ativa || hover ? Tema.primaria : "transparent"
+        corFundo: ativa || hover ? Tema.primaria : estilo === "especial" ? Tema.alfa(Tema.primaria, 0.22) : "transparent"
+        corBorda: estilo === "contorno" && !hover ? Tema.alfa(Tema.primaria, 0.45) : "transparent"
         Text {
             anchors.verticalCenter: parent.verticalCenter
             text: ar.texto
-            color: ar.ativa || ar.hover ? Tema.fundo : Tema.texto
+            color: ar.ativa || ar.hover ? Tema.fundo : ar.estilo === "especial" ? Tema.primaria : Tema.texto
             font.family: barra.fonte; font.pixelSize: 10; font.weight: Font.Bold
         }
     }
+    // espaço antes da extensão, da especial e das escondidas
+    component Vao: Item { width: 5; height: 1 }
 
     component Traco: Text {
         anchors.verticalCenter: parent ? parent.verticalCenter : undefined
@@ -598,6 +607,7 @@ Scope {
                 onClique: barra.sh("hyprctl dispatch 'hl.dsp.focus({ workspace = " + proxima + " })'")
             }
             // Extensão do segundo monitor
+            Vao { visible: barra.extensao !== null }
             Area {
                 visible: barra.extensao !== null
                 texto: "󰍺"
@@ -607,15 +617,19 @@ Scope {
                 onClique: Quickshell.execDetached([barra.home + "/.config/hypr/scripts/extensao", "focar"])
             }
             // Área especial aberta agora (SUPER + S)
+            Vao { visible: barra.especial !== "" }
             Area {
                 visible: barra.especial !== ""
+                estilo: "especial"
                 texto: "✦ " + barra.especial
                 dica: "área especial " + barra.especial + " aberta (clique fecha)"
                 onClique: barra.sh("hyprctl dispatch 'hl.dsp.workspace.toggle_special([[" + barra.especial + "]])'")
             }
             // Janelas escondidas pelo SUPER + D
+            Vao { visible: barra.escondidas > 0 }
             Area {
                 visible: barra.escondidas > 0
+                estilo: "contorno"
                 texto: "󰖯 " + barra.escondidas
                 dica: barra.escondidas + " janela(s) escondida(s) pelo SUPER + D (clique traz de volta)"
                 onClique: Quickshell.execDetached([barra.home + "/.config/hypr/scripts/area-de-trabalho"])
