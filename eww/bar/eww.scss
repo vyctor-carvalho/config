@@ -61,6 +61,9 @@ $pill_bg: rgba($fundo, 0.92);
 .gittokens { padding: 0px 5px; border-radius: 3px; }
 .gittokens label { font-size: 13px; color: $primaria; }
 .gittokens:hover { background-color: $hover; }
+.menubtn { padding: 0px 5px; border-radius: 3px; }
+.menubtn label { font-size: 13px; color: $primaria; }
+.menubtn:hover { background-color: $hover; }
 
 /* celular (KDE Connect) - ASCII only */
 .phone { padding: 0px 4px; border-radius: 10px; }

@@ -34,7 +34,8 @@ bind(mod("F"), hl.dsp.exec_cmd(p.browser), "Abrir o Firefox")
 bind(mod("Y"), hl.dsp.exec_cmd(p.chrome), "Abrir o Google Chrome")
 bind(mod("B"), hl.dsp.exec_cmd(p.ebar .. "/launch_bar"), "Mostrar/ocultar barra")
 bind(mod("N"), hl.dsp.exec_cmd(p.qs .. " ipc call calendario toggle"), "Calendário (Google Agenda e Tarefas)")
-bind(mod("A"), hl.dsp.exec_cmd(p.ebar .. "/scripts/pop audio"), "Mixer de áudio")
+bind(mod("A"), hl.dsp.exec_cmd(p.qs .. " ipc call volume toggle"), "Volume, microfone e brilho")
+bind(mod("Space"), hl.dsp.exec_cmd(p.qs .. " ipc call central toggle"), "Menu central: música, Wi-Fi, Bluetooth, volume, sistema, áreas...")
 bind("CTRL + ALT + S", hl.dsp.exec_cmd("~/.config/hypr/scripts/lockscreen"), "Bloquear a tela (wallpaper do horário)")
 -- Print (hypr/scripts/print): salva em ~/Imagens/Capturas de tela e copia
 local print = "~/.config/hypr/scripts/print"

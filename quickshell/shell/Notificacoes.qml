@@ -8,7 +8,6 @@
 //   quickshell -c shell ipc call notificacoes toggle | limpar | naoPerturbe | descartar
 // As que vêm do celular (KDE Connect), ao serem apagadas aqui, somem do celular também.
 import QtQuick
-import QtQuick.Controls
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
@@ -139,7 +138,6 @@ Scope {
         popups.forEach(function (n) { if (n.transient) n.expire() })
         popups = []; sel = 0
     }
-    onSelChanged: listaView.positionViewAtIndex(sel, ListView.Contain)
     onListaChanged: if (sel > lista.length - 1) sel = Math.max(0, lista.length - 1)
 
     // ── Avisos no canto ──────────────────────────────────────────────────
@@ -221,7 +219,6 @@ Scope {
             color: Tema.alfa(Tema.fundo, 0.94)
             border.width: 1
             border.color: Tema.alfa(Tema.primaria, 0.35)
-            focus: raiz.centralAberta
 
             // Saiu com o mouse: fecha depois de um tempinho (voltar a tempo cancela).
             // Só depois de o mouse ter entrado: aberto pelo teclado, não fecha sozinho
@@ -233,147 +230,19 @@ Scope {
             }
             Timer { id: fecharAoSair; interval: 500; onTriggered: raiz.centralAberta = false }
 
-            Keys.onPressed: function (e) {
-                if (!raiz.centralAberta) { e.accepted = true; return } // saindo da tela
-                var shift = e.modifiers & Qt.ShiftModifier
-                var n = raiz.lista[raiz.sel]
-                if (e.key === Qt.Key_Escape) raiz.centralAberta = false
-                else if (e.key === Qt.Key_J || e.key === Qt.Key_Down) raiz.mover(1)
-                else if (e.key === Qt.Key_K || e.key === Qt.Key_Up) raiz.mover(-1)
-                else if (e.key === Qt.Key_G && !shift || e.key === Qt.Key_Home) raiz.sel = 0
-                else if (e.key === Qt.Key_G || e.key === Qt.Key_End) raiz.sel = Math.max(0, raiz.lista.length - 1)
-                else if (e.key === Qt.Key_Space) { if (n) raiz.alternar(n) }
-                else if (e.key === Qt.Key_E) raiz.alternarTodas()
-                else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) raiz.abrirEscolhida()
-                else if ((e.key === Qt.Key_X || e.key === Qt.Key_Delete) && shift) raiz.limpar()
-                else if (e.key === Qt.Key_X || e.key === Qt.Key_Delete) raiz.apagarEscolhida()
-                else return
-                e.accepted = true
-            }
-
-            // Cabeçalho
-            Item {
-                id: topo
-                x: 18
-                y: 16
-                width: parent.width - 36
-                height: 36
-
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: "Notificações"
-                    color: Tema.texto
-                    font.family: Tema.fonte
-                    font.pixelSize: 20
-                    font.weight: Font.Bold
+            FocusScope {
+                anchors.fill: parent
+                focus: raiz.centralAberta
+                Keys.onPressed: function (e) {
+                    if (!raiz.centralAberta) { e.accepted = true; return } // saindo da tela
+                    if (e.key === Qt.Key_Escape || e.key === Qt.Key_Q) { raiz.centralAberta = false; e.accepted = true }
                 }
-                Row {
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 6
-
-                    BotaoTopo {
-                        icone: raiz.naoPerturbe ? 0xF009B : 0xF009A
-                        ligado: raiz.naoPerturbe
-                        dica: raiz.naoPerturbe ? "Não perturbe: ligado" : "Não perturbe: desligado"
-                        onClicked: raiz.naoPerturbe = !raiz.naoPerturbe
-                    }
-                    BotaoTopo {
-                        icone: 0xF0A79
-                        dica: "Limpar tudo"
-                        onClicked: raiz.limpar()
-                    }
-                    BotaoTopo {
-                        icone: 0xF0156
-                        dica: "Fechar (Esc)"
-                        onClicked: raiz.centralAberta = false
-                    }
-                }
-            }
-
-            // Lista
-            ListView {
-                id: listaView
-                anchors {
-                    top: topo.bottom; topMargin: 14
-                    bottom: dicas.top; bottomMargin: 10
-                    left: parent.left; leftMargin: 14
-                    right: parent.right; rightMargin: 14
-                }
-                clip: true
-                spacing: 8
-                model: raiz.lista
-                delegate: Cartao {
-                    required property var modelData
-                    required property int index
-                    width: listaView.width
-                    notificacao: modelData
-                    hora: raiz.chegada[modelData.id] || ""
-                    expandido: raiz.expandida(modelData)
-                    selecionado: index === raiz.sel
-                    onAlternar: raiz.alternar(modelData)
-                }
-                ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
-            }
-
-            Text {
-                id: dicas
-                anchors { bottom: parent.bottom; bottomMargin: 12; horizontalCenter: parent.horizontalCenter }
-                text: "j/k anda · Espaço expande · e todas · x apaga · ⇧X apaga todas · Enter abre"
-                color: Tema.alfa(Tema.apagado, 0.85)
-                font.family: Tema.fonte
-                font.pixelSize: 10
-            }
-
-            // Vazia
-            Column {
-                anchors.centerIn: parent
-                visible: raiz.guardadas.length === 0
-                spacing: 10
-                Text {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: String.fromCodePoint(0xF009C)
-                    color: Tema.alfa(Tema.primaria, 0.6)
-                    font.family: Tema.icones
-                    font.pixelSize: 52
-                }
-                Text {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: "Nada por aqui"
-                    color: Tema.apagado
-                    font.family: Tema.fonte
-                    font.pixelSize: 15
+                NotificacoesConteudo {
+                    anchors.fill: parent
+                    nt: raiz
+                    onPediuFechar: raiz.centralAberta = false
                 }
             }
         }
-    }
-
-    component BotaoTopo: Rectangle {
-        id: b
-        property int icone: 0
-        property bool ligado: false
-        property string dica: ""
-        signal clicked()
-        width: 34
-        height: 34
-        radius: 17
-        color: ligado ? Tema.alfa(Tema.primaria, 0.3) : area.containsMouse ? Tema.alfa(Tema.texto, 0.12) : "transparent"
-        Text {
-            anchors.centerIn: parent
-            text: String.fromCodePoint(b.icone)
-            color: b.ligado ? Tema.primaria : Tema.texto
-            font.family: Tema.icones
-            font.pixelSize: 16
-        }
-        MouseArea {
-            id: area
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: b.clicked()
-        }
-        ToolTip.visible: area.containsMouse && dica !== ""
-        ToolTip.text: dica
-        ToolTip.delay: 500
     }
 }
