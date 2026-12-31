@@ -32,7 +32,7 @@ bind(mod("R"), hl.dsp.exec_cmd(p.menu), "Lançador: apps, janelas, comandos, arq
 -- Navegadores: SUPER + F o Firefox, SUPER + Y o Chrome (pedido da esposa)
 bind(mod("F"), hl.dsp.exec_cmd(p.browser), "Abrir o Firefox")
 bind(mod("Y"), hl.dsp.exec_cmd(p.chrome), "Abrir o Google Chrome")
-bind(mod("B"), hl.dsp.exec_cmd(p.ebar .. "/launch_bar"), "Mostrar/ocultar barra")
+bind(mod("B"), hl.dsp.exec_cmd(p.qs .. " ipc call barra toggle"), "Mostrar/ocultar barra")
 bind(mod("N"), hl.dsp.exec_cmd(p.qs .. " ipc call calendario toggle"), "Calendário (Google Agenda e Tarefas)")
 bind(mod("A"), hl.dsp.exec_cmd(p.qs .. " ipc call volume toggle"), "Volume, microfone e brilho")
 bind(mod("Space"), hl.dsp.exec_cmd(p.qs .. " ipc call central toggle"), "Menu central: música, Wi-Fi, Bluetooth, volume, sistema, áreas...")

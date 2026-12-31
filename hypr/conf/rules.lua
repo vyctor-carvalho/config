@@ -56,10 +56,10 @@ hl.window_rule({
 	move = "monitor_w-660 monitor_h-380",
 })
 
--- Barra eww (sakura): blur atrás da barra e dos popups, respeitando os cantos arredondados
+-- Barra (Quickshell) e dock (eww): blur atrás, respeitando os cantos arredondados
 hl.layer_rule({
 	name = "eww-blur",
-	match = { namespace = "^eww-(bar|popup|dock)$" },
+	match = { namespace = "^(eww-dock|qs-barra)$" },
 	blur = true,
 	ignore_alpha = 0.3,
 })

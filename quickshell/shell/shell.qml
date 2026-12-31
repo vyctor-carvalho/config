@@ -1,4 +1,5 @@
 // Quickshell principal do Hyprland (iniciado em hypr/conf/autostart.lua):
+//   Barra.qml        barra do topo: data, janela, áreas, música, rede, volume, sistema... (SUPER + B oculta)
 //   Central.qml      menu central com tudo da barra em blocos (SUPER + Espaço ou botão na barra)
 //   Osd.qml          aviso de volume e brilho
 //   Energia.qml      menu de energia (SUPER + X ou botão na barra)
@@ -26,6 +27,7 @@ ShellRoot {
     Osd {}
     Energia { id: energia }
     Notificacoes { id: notificacoes }
+    Barra { notificacoes: notificacoes }
     Central { notificacoes: notificacoes; energia: energia }
     Calendario {}
     Wallpapers {}
