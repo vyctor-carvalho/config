@@ -37,7 +37,8 @@ Scope {
         { id: "sistema",      nome: "Sistema",       icone: 0xf0ee0, c: 1, r: 2, cs: 1, rs: 1, larg: 420 },
         { id: "areas",        nome: "Áreas",         icone: 0xf0570, c: 2, r: 2, cs: 1, rs: 1, larg: 760 },
         { id: "energia",      nome: "Energia",       icone: 0xf0425, c: 3, r: 2, cs: 1, rs: 1, larg: 380 },
-        { id: "apps",         nome: "Apps",          icone: 0xf003b, c: 0, r: 3, cs: 2, rs: 1, larg: 660 },
+        { id: "apps",         nome: "Apps",          icone: 0xf003b, c: 0, r: 3, cs: 1, rs: 1, larg: 660 },
+        { id: "lancador",     nome: "Lançador",      icone: 0xf0349, c: 1, r: 3, cs: 1, rs: 1, larg: 700 },
         { id: "temas",        nome: "Tema",          icone: 0xf03d8, c: 2, r: 3, cs: 1, rs: 1, larg: 900 },
         { id: "wallpapers",   nome: "Wallpaper",     icone: 0xf02e9, c: 3, r: 3, cs: 1, rs: 1, larg: 760 }
     ]
@@ -51,7 +52,11 @@ Scope {
         sel = i
         levantado = i
     }
-    function levantar(i) { sel = i; levantado = i }
+    // O lançador levanta na aba pedida (pelo resumo) ou em Apps
+    function levantar(i, aba) {
+        if (blocos[i].id === "lancador" && levantado !== i) abaLancador = aba || "apps"
+        sel = i; levantado = i
+    }
     function voltar() { levantado = -1 }
 
     // ── Posições ─────────────────────────────────────────────────────────
@@ -333,6 +338,7 @@ Scope {
                                         case "apps": return miniApps
                                         case "temas": return miniTemas
                                         case "wallpapers": return miniWallpapers
+                                        case "lancador": return miniLancador
                                         }
                                         return null
                                     }
@@ -343,7 +349,7 @@ Scope {
                             Loader {
                                 id: completo
                                 anchors.fill: parent
-                                anchors.margins: bloco.b.id === "calendario" || bloco.b.id === "temas" ? 0 : 18
+                                anchors.margins: ["calendario", "temas", "lancador"].indexOf(bloco.b.id) >= 0 ? 0 : 18
                                 active: bloco.alto
                                 focus: true
                                 opacity: bloco.alto ? 1 : 0
@@ -362,6 +368,7 @@ Scope {
                                     case "apps": return cApps
                                     case "temas": return cTemas
                                     case "wallpapers": return cWallpapers
+                                    case "lancador": return cLancador
                                     }
                                     return null
                                 }
@@ -406,6 +413,9 @@ Scope {
     Component { id: cSistema; SistemaConteudo { ativo: true; onAbriuBtop: central.fechar() } }
     Component { id: cAreas; AreasConteudo { ativo: true; onFoi: central.fechar() } }
     Component { id: cApps; AppsConteudo { ativo: true; onAbriu: central.fechar() } }
+    // O texto vai sempre para a busca (como no rofi): para voltar, clique em outro bloco
+    property string abaLancador: "apps"
+    Component { id: cLancador; LancadorConteudo { abaInicial: central.abaLancador; ativo: true; onPediuFechar: central.fechar() } }
     Component { id: cTemas; TemasConteudo { ativo: true; onAplicou: central.fechar() } }
     Component { id: cWallpapers; WallpapersConteudo { ativo: true; onAtivoChanged: if (!ativo) central.lerResumos() } }
     Component {
@@ -981,6 +991,56 @@ Scope {
                                 else e.execute()
                                 central.fechar()
                             }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Component {
+        id: miniLancador
+        Item {
+            id: ml
+            // As abas do lançador: o clique levanta o bloco já na aba
+            readonly property var abas: [
+                { id: "apps", nome: "Apps", icone: 0xf003b },
+                { id: "janelas", nome: "Janelas", icone: 0xf05b6 },
+                { id: "comandos", nome: "Comandos", icone: 0xf018d },
+                { id: "arquivos", nome: "Arquivos", icone: 0xf024b },
+                { id: "atalhos", nome: "Atalhos", icone: 0xf030c }
+            ]
+            Flow {
+                anchors.verticalCenter: parent.verticalCenter
+                width: parent.width
+                spacing: 6
+                Repeater {
+                    model: ml.abas
+                    Rectangle {
+                        id: abaMini
+                        required property var modelData
+                        width: (ml.width - 12) / 3; height: 40
+                        radius: 10
+                        color: toqueAba.containsMouse ? Tema.alfa(Tema.primaria, 0.2) : Tema.alfa(Tema.texto, 0.05)
+                        Column {
+                            anchors.centerIn: parent
+                            Text {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                text: String.fromCodePoint(abaMini.modelData.icone)
+                                color: Tema.texto; font.family: Tema.icones; font.pixelSize: 14
+                            }
+                            Text {
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                text: abaMini.modelData.nome
+                                color: Tema.apagado; font.family: Tema.fonte; font.pixelSize: 9
+                            }
+                        }
+                        MouseArea {
+                            id: toqueAba
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: central.levantar(central.blocos.findIndex(function (b) { return b.id === "lancador" }), abaMini.modelData.id)
                         }
                     }
                 }

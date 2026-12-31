@@ -63,10 +63,14 @@ Item {
         e.accepted = true
     }
 
+    // Com bastante altura (bloco levantado no menu): capa grande em cima, tudo no meio
+    readonly property bool grande: height > 450
+
     Column {
         id: conteudo
         width: parent.width
-        spacing: 14
+        y: mus.grande ? Math.max(0, (mus.height - implicitHeight) / 2) : 0
+        spacing: mus.grande ? 20 : 14
 
         // Nada tocando
         Text {
@@ -81,14 +85,19 @@ Item {
         }
 
         // Capa + título, artista e player
-        Row {
+        Grid {
             visible: mus.player !== null
             width: parent.width
-            spacing: 14
+            columns: mus.grande ? 1 : 2
+            columnSpacing: 14
+            rowSpacing: 18
+            horizontalItemAlignment: mus.grande ? Grid.AlignHCenter : Grid.AlignLeft
+            verticalItemAlignment: Grid.AlignVCenter
 
             Rectangle {
                 id: capa
-                width: 96; height: 96
+                width: mus.grande ? Math.max(96, Math.min(parent.width, mus.height - 290)) : 96
+                height: width
                 radius: 14
                 color: Tema.alfa(Tema.primaria, 0.15)
                 clip: true
@@ -96,7 +105,7 @@ Item {
                     id: imagemCapa
                     anchors.fill: parent
                     source: mus.player ? mus.player.trackArtUrl : ""
-                    sourceSize: Qt.size(192, 192)
+                    sourceSize: mus.grande ? Qt.size(640, 640) : Qt.size(192, 192)
                     fillMode: Image.PreserveAspectCrop
                     visible: status === Image.Ready
                 }
@@ -106,20 +115,20 @@ Item {
                     text: String.fromCodePoint(0xf0386)
                     color: Tema.primaria
                     font.family: Tema.icones
-                    font.pixelSize: 40
+                    font.pixelSize: mus.grande ? 96 : 40
                 }
             }
 
             Column {
-                width: parent.width - capa.width - 14
-                anchors.verticalCenter: parent.verticalCenter
+                width: mus.grande ? parent.width : parent.width - capa.width - 14
                 spacing: 4
                 Text {
                     width: parent.width
+                    horizontalAlignment: mus.grande ? Text.AlignHCenter : Text.AlignLeft
                     text: mus.player ? (mus.player.trackTitle || "Sem título") : ""
                     color: Tema.texto
                     font.family: Tema.fonte
-                    font.pixelSize: 16
+                    font.pixelSize: mus.grande ? 19 : 16
                     font.weight: Font.Bold
                     wrapMode: Text.Wrap
                     maximumLineCount: 2
@@ -128,6 +137,7 @@ Item {
                 Text {
                     width: parent.width
                     visible: text !== ""
+                    horizontalAlignment: mus.grande ? Text.AlignHCenter : Text.AlignLeft
                     text: mus.player ? mus.player.trackArtist : ""
                     color: Tema.secundaria
                     font.family: Tema.fonte
@@ -136,6 +146,7 @@ Item {
                 }
                 // Player (e quantos há: Tab troca)
                 Row {
+                    anchors.horizontalCenter: mus.grande ? parent.horizontalCenter : undefined
                     spacing: 6
                     topPadding: 4
                     Rectangle {
