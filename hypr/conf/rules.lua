@@ -56,10 +56,11 @@ hl.window_rule({
 	move = "monitor_w-660 monitor_h-380",
 })
 
--- Barra e dock (Quickshell): blur atrás, respeitando os cantos arredondados
+-- Barra, dock e menu central (Quickshell): blur atrás, respeitando os cantos arredondados
+-- (ignore_alpha: o fundo transparente em volta do menu não é desfocado)
 hl.layer_rule({
 	name = "qs-blur",
-	match = { namespace = "^qs-(barra|dock)$" },
+	match = { namespace = "^qs-(barra|dock|menu)$" },
 	blur = true,
 	ignore_alpha = 0.3,
 })

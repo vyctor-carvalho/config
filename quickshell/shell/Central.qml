@@ -24,6 +24,7 @@ Scope {
 
     property bool aberto: false
     property int sel: 0
+    property date agora: new Date() // relógio em cima do menu
     property int levantado: -1 // índice do bloco levantado; -1 = só a grade
 
     // Grade de 4 colunas × 4 linhas; larg = largura do bloco levantado
@@ -205,15 +206,16 @@ Scope {
             width: central.largura
             height: central.altura
             anchors.horizontalCenter: parent.horizontalCenter
-            y: (parent.height - height) / 2 - 10 - central.saida * 24
+            // relógio em cima (48) + menu + dicas embaixo (36), tudo centrado
+            y: Math.max(48, (parent.height - (48 + height + 36)) / 2 + 48) - central.saida * 24
             opacity: 1 - central.saida
             radius: 24
-            color: Tema.alfa(Tema.fundo, 0.96)
+            color: Tema.alfa(Tema.fundo, 0.6) // meio transparente, com blur atrás (hypr/conf/rules.lua)
             border.width: 1
             border.color: Tema.alfa(Tema.primaria, 0.35)
             Component.onCompleted: {
                 central.largura = Qt.binding(function () { return Math.min(1120, janela.width - 48) })
-                central.altura = Qt.binding(function () { return Math.min(720, janela.height - 60) })
+                central.altura = Qt.binding(function () { return Math.min(720, janela.height - 96) })
             }
 
             // Clique no fundo do menu: volta para a grade
@@ -277,7 +279,7 @@ Scope {
                             id: fundoBloco
                             anchors.fill: parent
                             radius: 18
-                            color: bloco.alto ? Tema.alfa(Tema.fundo, 1) : toqueBloco.containsMouse ? Tema.alfa(Tema.superficie, 1) : Tema.alfa(Tema.superficie, 0.75)
+                            color: bloco.alto ? Tema.alfa(Tema.fundo, 0.82) : toqueBloco.containsMouse ? Tema.alfa(Tema.superficie, 0.85) : Tema.alfa(Tema.superficie, 0.55)
                             border.width: bloco.alto || bloco.escolhido ? 1.5 : 1
                             border.color: bloco.alto ? Tema.alfa(Tema.primaria, 0.7)
                                 : bloco.escolhido ? Tema.alfa(Tema.primaria, 0.6) : Tema.alfa(Tema.borda, 0.9)
@@ -384,6 +386,58 @@ Scope {
             }
         }
 
+        // Relógio em cima do menu: fica à vista com qualquer bloco levantado
+        Timer {
+            interval: 1000; repeat: true; triggeredOnStart: true
+            running: central.aberto
+            onTriggered: central.agora = new Date()
+        }
+        Rectangle {
+            id: relogio
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: menu.y - height - 8
+            width: linhaRelogio.implicitWidth + 36
+            height: 40
+            radius: 20
+            opacity: menu.opacity
+            color: Tema.alfa(Tema.fundo, 0.75)
+            border.width: 1
+            border.color: Tema.alfa(Tema.primaria, 0.3)
+            Row {
+                id: linhaRelogio
+                anchors.centerIn: parent
+                spacing: 12
+                Row {
+                    anchors.verticalCenter: parent.verticalCenter
+                    Text {
+                        anchors.baseline: segundos.baseline
+                        text: Qt.formatTime(central.agora, "HH:mm")
+                        color: Tema.texto
+                        font.family: Tema.fonte; font.pixelSize: 22; font.weight: Font.Bold
+                        font.features: { "tnum": 1 }
+                    }
+                    Text {
+                        id: segundos
+                        text: Qt.formatTime(central.agora, ":ss")
+                        color: Tema.primaria
+                        font.family: Tema.fonte; font.pixelSize: 22; font.weight: Font.Bold
+                        font.features: { "tnum": 1 }
+                    }
+                }
+                Rectangle {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 1; height: 18
+                    color: Tema.alfa(Tema.texto, 0.2)
+                }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: Qt.locale("pt_BR").toString(central.agora, "dddd, d 'de' MMMM")
+                    color: Tema.apagado
+                    font.family: Tema.fonte; font.pixelSize: 13
+                }
+            }
+        }
+
         // Dicas embaixo do menu
         Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
@@ -392,7 +446,7 @@ Scope {
             height: 26
             radius: 13
             opacity: menu.opacity
-            color: Tema.alfa(Tema.fundo, 0.92)
+            color: Tema.alfa(Tema.fundo, 0.75)
             border.width: 1
             border.color: Tema.alfa(Tema.primaria, 0.25)
             Text {
