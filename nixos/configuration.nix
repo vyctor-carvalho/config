@@ -237,6 +237,13 @@ in
   programs.kdeconnect.enable = true;
 
   programs.firefox.enable = true;
+
+  # O Firefox é o navegador padrão: o Chrome não pergunta nem consegue se colocar
+  # no lugar dele (regra do Chrome em /etc/opt/chrome/policies/managed)
+  programs.chromium = {
+    enable = true;
+    extraOpts.DefaultBrowserSettingEnabled = false;
+  };
   # Ctrl+H / Ctrl+L trocam de aba (esquerda / direita), como no Ghostty e no tmux.
   # O Firefox não deixa mudar atalhos nas configurações: este código roda dentro
   # do navegador (mozilla.cfg) e troca os atalhos em cada janela que abre.
