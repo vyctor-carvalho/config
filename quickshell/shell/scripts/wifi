@@ -130,9 +130,11 @@ def conectar(ssid):
         finally:
             os.unlink(caminho)
         if codigo == 0:
-            # Guarda a senha na conexão para as próximas vezes (o nmcli não lê de arquivo
-            # aqui: ela aparece por um instante na linha de comando dele)
-            nmcli("con", "modify", "id", ssid, "wifi-sec.psk", senha)
+            # Guarda a senha na conexão para as próximas vezes pelo editor do nmcli,
+            # pela entrada padrão: na linha de comando ela ficaria visível para
+            # qualquer processo (em /proc/<pid>/cmdline) enquanto o nmcli roda
+            nmcli("con", "edit", "id", ssid,
+                  entrada=f"set 802-11-wireless-security.psk {senha}\nsave persistent\nquit\n")
             responder({"ok": True})
         responder({"ok": False, "senha": True, "erro": "Senha errada ou a rede não respondeu."}, 1)
     codigo, _, erro = nmcli("dev", "wifi", "connect", ssid, tempo=60)
