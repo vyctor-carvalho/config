@@ -21,6 +21,8 @@ end
 -- AJUDA
 -- =========================
 bind(mod("F1"), hl.dsp.exec_cmd(p.qs .. " ipc call lancador abrir atalhos"), "Mostrar todos os atalhos")
+-- Dois toques no SUPER (sozinho, em menos de 1 s): lista compacta no canto (Atalhos.qml)
+bind("SUPER + Super_L", hl.dsp.exec_cmd(p.qs .. " ipc call atalhos toque"), "Dois toques no SUPER: lista de atalhos no canto", { release = true })
 
 -- =========================
 -- PROGRAMAS

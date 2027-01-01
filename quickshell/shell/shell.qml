@@ -17,6 +17,7 @@
 //   Monitores.qml    monitor principal e lado do outro monitor (SUPER + SHIFT + M)
 //   Tokens.qml       tokens de acesso do GitHub/GitLab no chaveiro (ícone do git na barra)
 //   Recorte.qml      seleção ajustável da área do print (SHIFT + Print, SUPER + SHIFT + P)
+//   Atalhos.qml      lista de atalhos no canto, como o which-key (dois toques no SUPER)
 //   Lancador.qml     lançador no lugar do rofi: apps, janelas, comandos, arquivos, atalhos (SUPER + R / SUPER + F1)
 // Cada widget (Wi-Fi, Bluetooth, música, calendário, volume, sistema…) mora num
 // XConteudo.qml, usado tanto no painel da barra (Painel.qml) quanto no menu central.
@@ -35,6 +36,7 @@ ShellRoot {
     Wallpapers {}
     Temas {}
     Lancador {}
+    Atalhos {}
     Celular {}
     Wifi {}
     Bluetooth {}
