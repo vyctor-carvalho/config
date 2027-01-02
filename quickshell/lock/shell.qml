@@ -32,6 +32,23 @@ ShellRoot {
     property string senhaPendente: ""
     signal falhou()
 
+    // Caps Lock: lido do LED de cada teclado enquanto a senha está na tela
+    property bool capsLock: false
+    Process {
+        id: lerCaps
+        command: ["sh", "-c", "cat /sys/class/leds/*::capslock/brightness 2>/dev/null"]
+        stdout: StdioCollector {
+            onStreamFinished: shell.capsLock = text.split("\n").some(function (l) { return l.trim() !== "" && l.trim() !== "0" })
+        }
+    }
+    Timer {
+        running: shell.prompt
+        interval: 300
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: if (!lerCaps.running) lerCaps.running = true
+    }
+
     function mostrarPrompt() {
         if (prompt)
             return
@@ -324,6 +341,16 @@ ShellRoot {
                             NumberAnimation { target: senha; property: "x"; to: tremer.x0 - 8 * tela.s; duration: 70 }
                             NumberAnimation { target: senha; property: "x"; to: tremer.x0; duration: 60 }
                         }
+                    }
+
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        visible: shell.capsLock
+                        text: String.fromCodePoint(0xF0632) + "  Caps Lock ligado"
+                        color: "white"
+                        font.family: shell.icones
+                        font.pixelSize: 13 * tela.s
+                        font.weight: Font.DemiBold
                     }
 
                     Text {
